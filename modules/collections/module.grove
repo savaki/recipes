@@ -5,48 +5,63 @@ module collections
 
 // --- Record ---
 
-// A named collection of recipe references owned by a user
+/// A named collection of recipe references owned by a user
 record {
-    user_id: Id                   // owner of this collection
-    name: String                  // display name for the collection
-    description: String           // optional summary of the collection
-    recipe_ids: List<Id>          // ordered list of saved recipe references
+    /// owner of this collection
+    user_id: Id
+    /// display name for the collection
+    name: String
+    /// optional summary of the collection
+    description: String
+    /// ordered list of saved recipe references
+    recipe_ids: List<Id>
 }
 
 // --- Events ---
 
-// Captures collection creation with an empty recipe list
+/// Captures collection creation with an empty recipe list
 event created {
-    user_id: Id                   // owner who created the collection
-    name: String                  // initial collection name
-    description: String           // initial collection description
-    recipe_ids: List<Id>          // starting recipe list (empty on create)
+    /// owner who created the collection
+    user_id: Id
+    /// initial collection name
+    name: String
+    /// initial collection description
+    description: String
+    /// starting recipe list (empty on create)
+    recipe_ids: List<Id>
 }
 
-// Captures name/description edits
+/// Captures name/description edits
 event updated {
-    name: String                  // new collection name
-    description: String           // new collection description
+    /// new collection name
+    name: String
+    /// new collection description
+    description: String
 }
 
-// Captures a recipe being added to the collection
+/// Captures a recipe being added to the collection
 event recipe_added {
-    recipe_id: Id                 // recipe to append to the collection
+    /// recipe to append to the collection
+    recipe_id: Id
 }
 
-// Captures a recipe being removed from the collection
+/// Captures a recipe being removed from the collection
 event recipe_removed {
-    recipe_id: Id                 // recipe to remove from the collection
+    /// recipe to remove from the collection
+    recipe_id: Id
 }
 
 // --- Actions ---
 
-// Create a new empty collection for a user
+/// Create a new empty collection for a user
 @create
 action create {
-    user_id: Id                   // owner of the new collection
-    name: String                  // name for the collection
-    description: String = ""      // optional description, defaults to empty
+    /// owner of the new collection
+    user_id: Id
+    /// name for the collection
+    name: String
+    /// optional description, defaults to empty
+    description: String = ""
     apply {
         emit created {
             user_id: params.user_id
@@ -57,10 +72,12 @@ action create {
     }
 }
 
-// Update the collection's name or description
+/// Update the collection's name or description
 action update {
-    name: String?                 // new name, or null to keep current
-    description: String?          // new description, or null to keep current
+    /// new name, or null to keep current
+    name: String?
+    /// new description, or null to keep current
+    description: String?
     apply {
         emit updated {
             name: params.name ?? record.name
@@ -69,9 +86,10 @@ action update {
     }
 }
 
-// Add a recipe to this collection
+/// Add a recipe to this collection
 action add_recipe {
-    recipe_id: Id                 // recipe to add to this collection
+    /// recipe to add to this collection
+    recipe_id: Id
     apply {
         emit recipe_added {
             recipe_id: params.recipe_id
@@ -79,9 +97,10 @@ action add_recipe {
     }
 }
 
-// Remove a recipe from this collection
+/// Remove a recipe from this collection
 action remove_recipe {
-    recipe_id: Id                 // recipe to remove from this collection
+    /// recipe to remove from this collection
+    recipe_id: Id
     apply {
         emit recipe_removed {
             recipe_id: params.recipe_id

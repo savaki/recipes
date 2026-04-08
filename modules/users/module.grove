@@ -5,44 +5,59 @@ module users
 
 // --- Record ---
 
-// A user profile with display info and account status
+/// A user profile with display info and account status
 record {
-    name: String                  // display name shown on profile and bylines
-    bio: String                   // short author biography
-    avatar: File?                 // optional profile image upload
-    status: String = "active"     // account status: "active" or "suspended"
+    /// display name shown on profile and bylines
+    name: String
+    /// short author biography
+    bio: String
+    /// optional profile image upload
+    avatar: File?
+    /// account status: "active" or "suspended"
+    status: String = "active"
 }
 
 // --- Events ---
 
-// Captures initial profile creation with all fields
+/// Captures initial profile creation with all fields
 event created {
-    name: String                  // display name for the new user
-    bio: String                   // biography provided at registration
-    avatar: File?                 // profile image uploaded during creation
-    status: String                // initial account status assigned on creation
+    /// display name for the new user
+    name: String
+    /// biography provided at registration
+    bio: String
+    /// profile image uploaded during creation
+    avatar: File?
+    /// initial account status assigned on creation
+    status: String
 }
 
-// Captures partial profile updates
+/// Captures partial profile updates
 event updated {
-    name: String?                 // updated display name, if changed
-    bio: String?                  // updated biography, if changed
-    avatar: File?                 // replacement profile image, if provided
+    /// updated display name, if changed
+    name: String?
+    /// updated biography, if changed
+    bio: String?
+    /// replacement profile image, if provided
+    avatar: File?
 }
 
-// Captures account status transitions (active, suspended)
+/// Captures account status transitions (active, suspended)
 event status_changed {
-    status: String                // new account status after transition
+    /// new account status after transition
+    status: String
 }
 
 // --- Actions ---
 
-// Create a new user profile. Sets status to "active" by default.
+/// Create a new user profile. Sets status to "active" by default.
 @create
 action create {
-    name: String                  // required display name for the new user
-    bio: String = ""              // optional biography, defaults to empty
-    avatar: File?                 // optional profile image to upload
+    /// required display name for the new user
+    name: String
+    /// optional biography, defaults to empty
+    bio: String = ""
+    /// optional profile image to upload
+    avatar: File?
     apply {
         emit created {
             name: params.name
@@ -53,11 +68,14 @@ action create {
     }
 }
 
-// Update profile fields. Unchanged fields fall back to current values.
+/// Update profile fields. Unchanged fields fall back to current values.
 action update {
-    name: String?                 // new display name, or null to keep current
-    bio: String?                  // new biography, or null to keep current
-    avatar: File?                 // new profile image, or null to keep current
+    /// new display name, or null to keep current
+    name: String?
+    /// new biography, or null to keep current
+    bio: String?
+    /// new profile image, or null to keep current
+    avatar: File?
     apply {
         emit updated {
             name: params.name ?? record.name
@@ -67,7 +85,7 @@ action update {
     }
 }
 
-// Suspend a user account, preventing further activity
+/// Suspend a user account, preventing further activity
 action suspend {
     apply {
         emit status_changed {

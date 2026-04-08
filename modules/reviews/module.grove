@@ -6,50 +6,71 @@ module reviews
 
 // --- Record ---
 
-// A user review tied to a specific recipe
+/// A user review tied to a specific recipe
 record {
-    recipe_id: Id              // the recipe being reviewed
-    user_id: Id               // the author of this review
-    rating: Int               // star rating from 1 to 5
-    body: String              // free-text review content
-    photos: List<File>        // uploaded review images
-    status: String = "visible" // moderation visibility (visible, hidden)
+    /// the recipe being reviewed
+    recipe_id: Id
+    /// the author of this review
+    user_id: Id
+    /// star rating from 1 to 5
+    rating: Int
+    /// free-text review content
+    body: String
+    /// uploaded review images
+    photos: List<File>
+    /// moderation visibility (visible, hidden)
+    status: String = "visible"
 }
 
 // --- Events ---
 
-// Captures review creation with initial visibility status
+/// Captures review creation with initial visibility status
 event created {
-    recipe_id: Id              // the recipe being reviewed
-    user_id: Id               // the author of this review
-    rating: Int               // star rating from 1 to 5
-    body: String              // free-text review content
-    photos: List<File>        // uploaded review images
-    status: String            // initial visibility status
+    /// the recipe being reviewed
+    recipe_id: Id
+    /// the author of this review
+    user_id: Id
+    /// star rating from 1 to 5
+    rating: Int
+    /// free-text review content
+    body: String
+    /// uploaded review images
+    photos: List<File>
+    /// initial visibility status
+    status: String
 }
 
-// Captures edits to rating, body, or photos
+/// Captures edits to rating, body, or photos
 event updated {
-    rating: Int               // updated star rating
-    body: String              // updated review text
-    photos: List<File>        // updated review images
+    /// updated star rating
+    rating: Int
+    /// updated review text
+    body: String
+    /// updated review images
+    photos: List<File>
 }
 
-// Captures moderation visibility changes (visible, hidden)
+/// Captures moderation visibility changes (visible, hidden)
 event status_changed {
-    status: String            // new visibility status
+    /// new visibility status
+    status: String
 }
 
 // --- Actions ---
 
-// Submit a new review for a recipe. Defaults to visible status.
+/// Submit a new review for a recipe. Defaults to visible status.
 @create
 action create {
-    recipe_id: Id              // the recipe to review
-    user_id: Id               // the reviewing user
-    rating: Int               // star rating from 1 to 5
-    body: String = ""         // optional review text
-    photos: List<File> = []   // optional review images
+    /// the recipe to review
+    recipe_id: Id
+    /// the reviewing user
+    user_id: Id
+    /// star rating from 1 to 5
+    rating: Int
+    /// optional review text
+    body: String = ""
+    /// optional review images
+    photos: List<File> = []
     apply {
         emit created {
             recipe_id: params.recipe_id
@@ -62,11 +83,14 @@ action create {
     }
 }
 
-// Edit an existing review. Unchanged fields fall back to current values.
+/// Edit an existing review. Unchanged fields fall back to current values.
 action update {
-    rating: Int?              // new star rating, if changing
-    body: String?             // new review text, if changing
-    photos: List<File>?       // new review images, if changing
+    /// new star rating, if changing
+    rating: Int?
+    /// new review text, if changing
+    body: String?
+    /// new review images, if changing
+    photos: List<File>?
     apply {
         emit updated {
             rating: params.rating ?? record.rating
@@ -76,7 +100,7 @@ action update {
     }
 }
 
-// Hide a review from public view (moderation action)
+/// Hide a review from public view (moderation action)
 action hide {
     apply {
         emit status_changed {

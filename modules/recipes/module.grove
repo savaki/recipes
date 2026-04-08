@@ -6,104 +6,165 @@ module recipes
 
 // --- Types ---
 
-// A single ingredient line with quantity, unit, and optional grouping
+/// A single ingredient line with quantity, unit, and optional grouping
 type Ingredient {
-    name: String                       // ingredient name, e.g. "flour"
-    quantity: String                    // amount needed, e.g. "2" or "1/2"
-    unit: String                       // measurement unit, e.g. "cups" or "tbsp"
-    group: String?                     // optional grouping label, e.g. "sauce" or "dough"
+    /// ingredient name, e.g. "flour"
+    name: String
+    /// amount needed, e.g. "2" or "1/2"
+    quantity: String
+    /// measurement unit, e.g. "cups" or "tbsp"
+    unit: String
+    /// optional grouping label, e.g. "sauce" or "dough"
+    group: String?
 }
 
-// An ordered preparation step with optional photo
+/// An ordered preparation step with optional photo
 type Step {
-    instruction: String                // text describing what to do in this step
-    photo: File?                       // optional photo illustrating the step
-    order: Int                         // position in the sequence of steps
+    /// text describing what to do in this step
+    instruction: String
+    /// optional photo illustrating the step
+    photo: File?
+    /// position in the sequence of steps
+    order: Int
 }
 
 // --- Record ---
 
-// A recipe with full content, metadata, and denormalized rating stats
+/// A recipe with full content, metadata, and denormalized rating stats
 record {
-    title: String                      // recipe name displayed as the heading
-    description: String                // short summary shown in search results and cards
-    author_id: Id                      // reference to the user who created the recipe
-    yield: String                      // serving size, e.g. "4 servings" or "1 loaf"
-    prep_time: Int                     // preparation time in minutes
-    cook_time: Int                     // active cooking time in minutes
-    difficulty: String = "easy"        // skill level: "easy", "medium", or "hard"
-    hero_image: File?                  // main photo displayed at the top of the recipe
-    ingredients: List<Ingredient>      // full list of ingredients with quantities
-    steps: List<Step>                  // ordered preparation and cooking steps
-    tags: List<String>                 // categorization labels, e.g. "vegan", "dessert"
-    notes: String                      // author tips, substitutions, or variations
-    status: String = "draft"           // publication state: "draft" or "published"
-    rating_avg: Decimal = 0            // average user rating, denormalized from reviews
-    rating_count: Int = 0              // total number of ratings received
+    /// recipe name displayed as the heading
+    title: String
+    /// short summary shown in search results and cards
+    description: String
+    /// reference to the user who created the recipe
+    author_id: Id
+    /// serving size, e.g. "4 servings" or "1 loaf"
+    yield: String
+    /// preparation time in minutes
+    prep_time: Int
+    /// active cooking time in minutes
+    cook_time: Int
+    /// skill level: "easy", "medium", or "hard"
+    difficulty: String = "easy"
+    /// main photo displayed at the top of the recipe
+    hero_image: File?
+    /// full list of ingredients with quantities
+    ingredients: List<Ingredient>
+    /// ordered preparation and cooking steps
+    steps: List<Step>
+    /// categorization labels, e.g. "vegan", "dessert"
+    tags: List<String>
+    /// author tips, substitutions, or variations
+    notes: String
+    /// publication state: "draft" or "published"
+    status: String = "draft"
+    /// average user rating, denormalized from reviews
+    rating_avg: Decimal = 0
+    /// total number of ratings received
+    rating_count: Int = 0
 }
 
 // --- Events ---
 
-// Captures full recipe creation with all initial fields
+/// Captures full recipe creation with all initial fields
 event created {
-    title: String                      // recipe name assigned at creation
-    description: String                // initial summary text
-    author_id: Id                      // user who authored the recipe
-    yield: String                      // serving size provided at creation
-    prep_time: Int                     // initial prep time in minutes
-    cook_time: Int                     // initial cook time in minutes
-    difficulty: String                 // chosen difficulty level
-    hero_image: File?                  // hero photo uploaded at creation
-    ingredients: List<Ingredient>      // initial ingredient list
-    steps: List<Step>                  // initial preparation steps
-    tags: List<String>                 // tags applied at creation
-    notes: String                      // author notes provided at creation
-    status: String                     // initial publication status
+    /// recipe name assigned at creation
+    title: String
+    /// initial summary text
+    description: String
+    /// user who authored the recipe
+    author_id: Id
+    /// serving size provided at creation
+    yield: String
+    /// initial prep time in minutes
+    prep_time: Int
+    /// initial cook time in minutes
+    cook_time: Int
+    /// chosen difficulty level
+    difficulty: String
+    /// hero photo uploaded at creation
+    hero_image: File?
+    /// initial ingredient list
+    ingredients: List<Ingredient>
+    /// initial preparation steps
+    steps: List<Step>
+    /// tags applied at creation
+    tags: List<String>
+    /// author notes provided at creation
+    notes: String
+    /// initial publication status
+    status: String
 }
 
-// Captures partial recipe content updates
+/// Captures partial recipe content updates
 event updated {
-    title: String?                     // updated recipe name, if changed
-    description: String?               // updated summary, if changed
-    yield: String?                     // updated serving size, if changed
-    prep_time: Int?                    // updated prep time, if changed
-    cook_time: Int?                    // updated cook time, if changed
-    difficulty: String?                // updated difficulty level, if changed
-    hero_image: File?                  // replacement hero photo, if changed
-    ingredients: List<Ingredient>?     // revised ingredient list, if changed
-    steps: List<Step>?                 // revised steps, if changed
-    tags: List<String>?                // updated tag set, if changed
-    notes: String?                     // updated author notes, if changed
+    /// updated recipe name, if changed
+    title: String?
+    /// updated summary, if changed
+    description: String?
+    /// updated serving size, if changed
+    yield: String?
+    /// updated prep time, if changed
+    prep_time: Int?
+    /// updated cook time, if changed
+    cook_time: Int?
+    /// updated difficulty level, if changed
+    difficulty: String?
+    /// replacement hero photo, if changed
+    hero_image: File?
+    /// revised ingredient list, if changed
+    ingredients: List<Ingredient>?
+    /// revised steps, if changed
+    steps: List<Step>?
+    /// updated tag set, if changed
+    tags: List<String>?
+    /// updated author notes, if changed
+    notes: String?
 }
 
-// Captures draft/published status transitions
+/// Captures draft/published status transitions
 event status_changed {
-    status: String                     // new publication status: "draft" or "published"
+    /// new publication status: "draft" or "published"
+    status: String
 }
 
-// Captures updated denormalized rating aggregates
+/// Captures updated denormalized rating aggregates
 event rating_updated {
-    rating_avg: Decimal                // recalculated average star rating
-    rating_count: Int                  // recalculated total number of ratings
+    /// recalculated average star rating
+    rating_avg: Decimal
+    /// recalculated total number of ratings
+    rating_count: Int
 }
 
 // --- Actions ---
 
-// Create a new recipe in draft status. Only title and author_id are required.
+/// Create a new recipe in draft status. Only title and author_id are required.
 @create
 action create {
-    title: String                      // required recipe name
-    description: String = ""           // optional summary, defaults to empty
-    author_id: Id                      // required owner of the new recipe
-    yield: String = ""                 // optional serving size
-    prep_time: Int = 0                 // prep time in minutes, defaults to 0
-    cook_time: Int = 0                 // cook time in minutes, defaults to 0
-    difficulty: String = "easy"        // skill level, defaults to "easy"
-    hero_image: File?                  // optional hero photo upload
-    ingredients: List<Ingredient> = [] // initial ingredients, defaults to empty
-    steps: List<Step> = []             // initial steps, defaults to empty
-    tags: List<String> = []            // initial tags, defaults to empty
-    notes: String = ""                 // optional author notes
+    /// required recipe name
+    title: String
+    /// optional summary, defaults to empty
+    description: String = ""
+    /// required owner of the new recipe
+    author_id: Id
+    /// optional serving size
+    yield: String = ""
+    /// prep time in minutes, defaults to 0
+    prep_time: Int = 0
+    /// cook time in minutes, defaults to 0
+    cook_time: Int = 0
+    /// skill level, defaults to "easy"
+    difficulty: String = "easy"
+    /// optional hero photo upload
+    hero_image: File?
+    /// initial ingredients, defaults to empty
+    ingredients: List<Ingredient> = []
+    /// initial steps, defaults to empty
+    steps: List<Step> = []
+    /// initial tags, defaults to empty
+    tags: List<String> = []
+    /// optional author notes
+    notes: String = ""
     apply {
         emit created {
             title: params.title
@@ -123,19 +184,30 @@ action create {
     }
 }
 
-// Update recipe content. Unchanged fields fall back to current values.
+/// Update recipe content. Unchanged fields fall back to current values.
 action update {
-    title: String?                     // new recipe name, or null to keep current
-    description: String?               // new summary, or null to keep current
-    yield: String?                     // new serving size, or null to keep current
-    prep_time: Int?                    // new prep time, or null to keep current
-    cook_time: Int?                    // new cook time, or null to keep current
-    difficulty: String?                // new difficulty, or null to keep current
-    hero_image: File?                  // new hero photo, or null to keep current
-    ingredients: List<Ingredient>?     // replacement ingredient list, or null to keep
-    steps: List<Step>?                 // replacement steps, or null to keep current
-    tags: List<String>?                // replacement tags, or null to keep current
-    notes: String?                     // new author notes, or null to keep current
+    /// new recipe name, or null to keep current
+    title: String?
+    /// new summary, or null to keep current
+    description: String?
+    /// new serving size, or null to keep current
+    yield: String?
+    /// new prep time, or null to keep current
+    prep_time: Int?
+    /// new cook time, or null to keep current
+    cook_time: Int?
+    /// new difficulty, or null to keep current
+    difficulty: String?
+    /// new hero photo, or null to keep current
+    hero_image: File?
+    /// replacement ingredient list, or null to keep
+    ingredients: List<Ingredient>?
+    /// replacement steps, or null to keep current
+    steps: List<Step>?
+    /// replacement tags, or null to keep current
+    tags: List<String>?
+    /// new author notes, or null to keep current
+    notes: String?
     apply {
         emit updated {
             title: params.title ?? record.title
@@ -153,7 +225,7 @@ action update {
     }
 }
 
-// Move a draft recipe to published status
+/// Move a draft recipe to published status
 action publish {
     apply {
         emit status_changed {
@@ -162,7 +234,7 @@ action publish {
     }
 }
 
-// Revert a published recipe back to draft status
+/// Revert a published recipe back to draft status
 action unpublish {
     apply {
         emit status_changed {
@@ -171,10 +243,12 @@ action unpublish {
     }
 }
 
-// Sync denormalized rating stats from the reviews module
+/// Sync denormalized rating stats from the reviews module
 action update_rating {
-    rating_avg: Decimal                // new average rating from reviews module
-    rating_count: Int                  // new total rating count from reviews module
+    /// new average rating from reviews module
+    rating_avg: Decimal
+    /// new total rating count from reviews module
+    rating_count: Int
     apply {
         emit rating_updated {
             rating_avg: params.rating_avg
