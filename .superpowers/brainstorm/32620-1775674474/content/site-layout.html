@@ -1,0 +1,62 @@
+<h2>Site Layout & Pages</h2>
+<p class="subtitle">The key pages and how they connect. Editorial / magazine feel throughout.</p>
+
+<div class="section">
+  <h3>Page Map</h3>
+  <div class="mockup">
+    <div class="mockup-header">Site Architecture</div>
+    <div class="mockup-body" style="padding: 24px; font-family: system-ui;">
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+
+        <!-- Home -->
+        <div style="background: #f8f6f3; border-radius: 8px; padding: 16px; border-left: 4px solid #c41d1d;">
+          <strong style="font-size: 16px;">/ — Homepage</strong>
+          <p style="margin: 6px 0 0; color: #555; font-size: 14px;">Hero feature recipe, curated editorial grid, search bar, browse by tag/cuisine</p>
+        </div>
+
+        <!-- Recipe Detail -->
+        <div style="background: #f8f6f3; border-radius: 8px; padding: 16px; border-left: 4px solid #c41d1d;">
+          <strong style="font-size: 16px;">/recipes/:id — Recipe Detail</strong>
+          <p style="margin: 6px 0 0; color: #555; font-size: 14px;">Hero image → Title + headnote → Metadata bar (time, yield, difficulty) → Ingredients sidebar + Steps main → Cook's notes → Reviews + user photos</p>
+        </div>
+
+        <!-- Browse -->
+        <div style="background: #f8f6f3; border-radius: 8px; padding: 16px; border-left: 4px solid #c41d1d;">
+          <strong style="font-size: 16px;">/recipes — Browse & Search</strong>
+          <p style="margin: 6px 0 0; color: #555; font-size: 14px;">Filterable grid of recipe cards. Filter by tags, cuisine, difficulty, time. Search by title/ingredient.</p>
+        </div>
+
+        <!-- Profile -->
+        <div style="background: #f8f6f3; border-radius: 8px; padding: 16px; border-left: 4px solid #2d5f2d;">
+          <strong style="font-size: 16px;">/users/:id — Author Profile</strong>
+          <p style="margin: 6px 0 0; color: #555; font-size: 14px;">Avatar, bio, grid of their published recipes</p>
+        </div>
+
+        <!-- Recipe Box -->
+        <div style="background: #f8f6f3; border-radius: 8px; padding: 16px; border-left: 4px solid #2d5f2d;">
+          <strong style="font-size: 16px;">/my/collections — Recipe Box</strong>
+          <p style="margin: 6px 0 0; color: #555; font-size: 14px;">User's named collections, each showing recipe cards. Create/rename/delete collections.</p>
+        </div>
+
+        <!-- Meal Plan -->
+        <div style="background: #f8f6f3; border-radius: 8px; padding: 16px; border-left: 4px solid #2d5f2d;">
+          <strong style="font-size: 16px;">/my/meal-plan — Meal Planner</strong>
+          <p style="margin: 6px 0 0; color: #555; font-size: 14px;">Weekly calendar grid (Mon–Sun). Each day has meal slots (breakfast, lunch, dinner). Assign recipes to slots.</p>
+        </div>
+
+        <!-- Create/Edit -->
+        <div style="background: #f8f6f3; border-radius: 8px; padding: 16px; border-left: 4px solid #d4a017;">
+          <strong style="font-size: 16px;">/recipes/new & /recipes/:id/edit — Author</strong>
+          <p style="margin: 6px 0 0; color: #555; font-size: 14px;">Rich recipe editor: title, headnote, ingredient groups, numbered steps with optional photos, tags, metadata. Save as draft or publish.</p>
+        </div>
+
+      </div>
+
+      <div style="margin-top: 20px; display: flex; gap: 16px; font-size: 12px; color: #888;">
+        <span><span style="display:inline-block;width:12px;height:12px;background:#c41d1d;border-radius:2px;vertical-align:middle;margin-right:4px;"></span> Public pages</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#2d5f2d;border-radius:2px;vertical-align:middle;margin-right:4px;"></span> Logged-in user pages</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#d4a017;border-radius:2px;vertical-align:middle;margin-right:4px;"></span> Author pages</span>
+      </div>
+    </div>
+  </div>
+</div>

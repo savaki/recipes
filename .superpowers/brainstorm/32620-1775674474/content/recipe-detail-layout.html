@@ -1,0 +1,105 @@
+<h2>Recipe Detail Page Layout</h2>
+<p class="subtitle">The core reading experience — which layout feels most like NYT Cooking?</p>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #faf9f7;">
+      <!-- Layout A mockup -->
+      <div style="font-family: Georgia, serif; font-size: 11px; color: #333;">
+        <div style="background: #ddd; height: 120px; display: flex; align-items: center; justify-content: center; color: #888; margin-bottom: 12px;">Hero Image (full width)</div>
+        <div style="text-align: center; margin-bottom: 10px;">
+          <div style="font-size: 18px; font-weight: bold; margin-bottom: 4px;">Pasta alla Norma</div>
+          <div style="font-size: 10px; color: #888;">By <u>Marcella Hazan</u> · ★★★★½ (128)</div>
+        </div>
+        <div style="font-size: 10px; color: #555; text-align: center; margin-bottom: 10px; font-style: italic; padding: 0 12px;">This Sicilian classic is one of those dishes that proves the simplest ingredients, treated with respect, produce the most extraordinary results.</div>
+        <div style="display: flex; justify-content: center; gap: 16px; font-size: 9px; color: #888; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; padding: 6px 0; margin-bottom: 10px;">
+          <span>45 min</span><span>4 servings</span><span>Easy</span>
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <div style="width: 35%; border-right: 1px solid #ddd; padding-right: 10px;">
+            <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Ingredients</div>
+            <div style="font-size: 9px; line-height: 1.6; color: #555;">1 lb eggplant<br>½ cup olive oil<br>3 garlic cloves<br>28 oz tomatoes<br>1 lb rigatoni<br>Ricotta salata</div>
+          </div>
+          <div style="width: 65%;">
+            <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Preparation</div>
+            <div style="font-size: 9px; line-height: 1.6; color: #555;">
+              <strong>1.</strong> Cut the eggplant into ¾-inch cubes...<br><br>
+              <strong>2.</strong> Heat olive oil in a large skillet...<br><br>
+              <strong>3.</strong> Add garlic and tomatoes...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A: Classic NYT Layout</h3>
+      <p>Full-width hero → centered title block → metadata bar → ingredients sidebar with steps main column. This is closest to NYT Cooking's actual layout.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #faf9f7;">
+      <!-- Layout B mockup -->
+      <div style="font-family: Georgia, serif; font-size: 11px; color: #333;">
+        <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+          <div style="flex: 1;">
+            <div style="font-size: 18px; font-weight: bold; margin-bottom: 4px;">Pasta alla Norma</div>
+            <div style="font-size: 10px; color: #888; margin-bottom: 6px;">By <u>Marcella Hazan</u></div>
+            <div style="font-size: 10px; color: #555; font-style: italic; margin-bottom: 8px;">This Sicilian classic is one of those dishes that proves the simplest ingredients, treated with respect, produce the most extraordinary results.</div>
+            <div style="display: flex; gap: 12px; font-size: 9px; color: #888;">
+              <span>★★★★½ (128)</span><span>45 min</span><span>4 servings</span>
+            </div>
+          </div>
+          <div style="width: 45%; background: #ddd; min-height: 100px; display: flex; align-items: center; justify-content: center; color: #888; border-radius: 4px;">Hero Image</div>
+        </div>
+        <div style="border-top: 1px solid #ddd; padding-top: 10px; display: flex; gap: 12px;">
+          <div style="width: 35%; border-right: 1px solid #ddd; padding-right: 10px;">
+            <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Ingredients</div>
+            <div style="font-size: 9px; line-height: 1.6; color: #555;">1 lb eggplant<br>½ cup olive oil<br>3 garlic cloves<br>28 oz tomatoes<br>1 lb rigatoni<br>Ricotta salata</div>
+          </div>
+          <div style="width: 65%;">
+            <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Preparation</div>
+            <div style="font-size: 9px; line-height: 1.6; color: #555;">
+              <strong>1.</strong> Cut the eggplant into ¾-inch cubes...<br><br>
+              <strong>2.</strong> Heat olive oil in a large skillet...<br><br>
+              <strong>3.</strong> Add garlic and tomatoes...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B: Split Header</h3>
+      <p>Title + headnote on the left, hero image on the right, then ingredients/steps below. More compact header, gets to the recipe faster.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #faf9f7;">
+      <!-- Layout C mockup -->
+      <div style="font-family: Georgia, serif; font-size: 11px; color: #333;">
+        <div style="background: #ddd; height: 80px; display: flex; align-items: center; justify-content: center; color: #888; margin-bottom: 12px;">Hero Image (full bleed)</div>
+        <div style="max-width: 85%; margin: 0 auto;">
+          <div style="font-size: 18px; font-weight: bold; margin-bottom: 4px;">Pasta alla Norma</div>
+          <div style="font-size: 10px; color: #888; margin-bottom: 6px;">By <u>Marcella Hazan</u> · ★★★★½ (128)</div>
+          <div style="font-size: 10px; color: #555; font-style: italic; margin-bottom: 10px;">This Sicilian classic is one of those dishes that proves the simplest ingredients, treated with respect, produce the most extraordinary results.</div>
+          <div style="display: flex; gap: 16px; font-size: 9px; color: #888; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; padding: 6px 0; margin-bottom: 10px;">
+            <span>45 min</span><span>4 servings</span><span>Easy</span>
+          </div>
+          <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Ingredients</div>
+          <div style="font-size: 9px; line-height: 1.6; color: #555; margin-bottom: 10px;">1 lb eggplant · ½ cup olive oil · 3 garlic cloves · 28 oz tomatoes · 1 lb rigatoni · Ricotta salata</div>
+          <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Preparation</div>
+          <div style="font-size: 9px; line-height: 1.6; color: #555;">
+            <strong>1.</strong> Cut the eggplant into ¾-inch cubes...<br><br>
+            <strong>2.</strong> Heat olive oil in a large skillet...<br><br>
+            <strong>3.</strong> Add garlic and tomatoes...
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C: Single Column</h3>
+      <p>Full-bleed hero → everything in one column, no sidebar. Maximally simple, very mobile-friendly, but ingredients aren't visible while reading steps.</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+module recipes
+
+record {
+    title: String
+    status: String = "open"
+}
+
+event created {
+    title: String
+    status: String
+}
+
+event status_changed {
+    status: String
+}
+
+@create
+action create {
+    title: String
+    apply {
+        emit created {
+            title: params.title
+            status: "open"
+        }
+    }
+}
+
+action update_status {
+    status: String
+    apply {
+        emit status_changed {
+            status: params.status
+        }
+    }
+}

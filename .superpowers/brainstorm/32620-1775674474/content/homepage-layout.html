@@ -1,0 +1,101 @@
+<h2>Homepage Layout</h2>
+<p class="subtitle">The front door — sets the editorial tone. Which approach?</p>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #faf9f7;">
+      <div style="font-family: Georgia, serif; font-size: 11px; color: #333;">
+        <!-- Nav -->
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 6px; margin-bottom: 12px;">
+          <div style="font-size: 14px; font-weight: bold; letter-spacing: 2px;">RECIPES</div>
+          <div style="font-size: 9px; display: flex; gap: 10px; color: #666;">Browse · Search · My Recipe Box · Sign In</div>
+        </div>
+        <!-- Hero Feature -->
+        <div style="display: flex; gap: 12px; margin-bottom: 14px;">
+          <div style="flex: 1.2; background: #ddd; min-height: 100px; display: flex; align-items: center; justify-content: center; color: #888; border-radius: 4px;">Featured Photo</div>
+          <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+            <div style="font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #c41d1d; margin-bottom: 4px;">Editor's Pick</div>
+            <div style="font-size: 16px; font-weight: bold; line-height: 1.2; margin-bottom: 4px;">Spring Vegetable Risotto</div>
+            <div style="font-size: 10px; color: #555; font-style: italic;">A celebration of the season's first asparagus, peas, and fava beans.</div>
+            <div style="font-size: 9px; color: #888; margin-top: 6px;">By Alison Roman · 40 min</div>
+          </div>
+        </div>
+        <!-- Grid -->
+        <div style="font-size: 9px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px;">Latest Recipes</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+          <div>
+            <div style="background: #e8e4df; height: 50px; border-radius: 3px; margin-bottom: 4px;"></div>
+            <div style="font-size: 10px; font-weight: bold;">Pasta alla Norma</div>
+            <div style="font-size: 8px; color: #888;">45 min · Easy</div>
+          </div>
+          <div>
+            <div style="background: #e8e4df; height: 50px; border-radius: 3px; margin-bottom: 4px;"></div>
+            <div style="font-size: 10px; font-weight: bold;">Sourdough Bread</div>
+            <div style="font-size: 8px; color: #888;">24 hrs · Hard</div>
+          </div>
+          <div>
+            <div style="background: #e8e4df; height: 50px; border-radius: 3px; margin-bottom: 4px;"></div>
+            <div style="font-size: 10px; font-weight: bold;">Miso Salmon</div>
+            <div style="font-size: 8px; color: #888;">25 min · Easy</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A: Featured Hero + Grid</h3>
+      <p>Big featured recipe at top (editor's pick), then a grid of latest recipes below. Classic NYT Cooking homepage pattern. Clean hierarchy.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #faf9f7;">
+      <div style="font-family: Georgia, serif; font-size: 11px; color: #333;">
+        <!-- Nav -->
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 6px; margin-bottom: 12px;">
+          <div style="font-size: 14px; font-weight: bold; letter-spacing: 2px;">RECIPES</div>
+          <div style="font-size: 9px; display: flex; gap: 10px; color: #666;">Browse · Search · My Recipe Box · Sign In</div>
+        </div>
+        <!-- Search prominent -->
+        <div style="background: #f0ede8; border-radius: 6px; padding: 12px; text-align: center; margin-bottom: 14px;">
+          <div style="font-size: 13px; font-weight: bold; margin-bottom: 6px;">What do you want to cook?</div>
+          <div style="background: white; border: 1px solid #ccc; border-radius: 4px; padding: 6px 10px; font-size: 10px; color: #999; text-align: left;">Search recipes, ingredients, tags...</div>
+        </div>
+        <!-- Tag pills -->
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;">
+          <span style="background: #e8e4df; border-radius: 12px; padding: 3px 8px; font-size: 8px;">Italian</span>
+          <span style="background: #e8e4df; border-radius: 12px; padding: 3px 8px; font-size: 8px;">Quick & Easy</span>
+          <span style="background: #e8e4df; border-radius: 12px; padding: 3px 8px; font-size: 8px;">Vegetarian</span>
+          <span style="background: #e8e4df; border-radius: 12px; padding: 3px 8px; font-size: 8px;">Dinner</span>
+          <span style="background: #e8e4df; border-radius: 12px; padding: 3px 8px; font-size: 8px;">Baking</span>
+        </div>
+        <!-- Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div>
+            <div style="background: #e8e4df; height: 60px; border-radius: 3px; margin-bottom: 4px;"></div>
+            <div style="font-size: 10px; font-weight: bold;">Spring Vegetable Risotto</div>
+            <div style="font-size: 8px; color: #888;">★★★★½ · 40 min</div>
+          </div>
+          <div>
+            <div style="background: #e8e4df; height: 60px; border-radius: 3px; margin-bottom: 4px;"></div>
+            <div style="font-size: 10px; font-weight: bold;">Pasta alla Norma</div>
+            <div style="font-size: 8px; color: #888;">★★★★ · 45 min</div>
+          </div>
+          <div>
+            <div style="background: #e8e4df; height: 60px; border-radius: 3px; margin-bottom: 4px;"></div>
+            <div style="font-size: 10px; font-weight: bold;">Sourdough Bread</div>
+            <div style="font-size: 8px; color: #888;">★★★★★ · 24 hrs</div>
+          </div>
+          <div>
+            <div style="background: #e8e4df; height: 60px; border-radius: 3px; margin-bottom: 4px;"></div>
+            <div style="font-size: 10px; font-weight: bold;">Miso Salmon</div>
+            <div style="font-size: 8px; color: #888;">★★★★½ · 25 min</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B: Search-Forward + Tags</h3>
+      <p>Big search bar up top, tag pills for quick filtering, then a 2-column grid. More functional, discovery-oriented. Less editorial, more utility.</p>
+    </div>
+  </div>
+</div>
