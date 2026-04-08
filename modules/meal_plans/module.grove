@@ -1,0 +1,67 @@
+module meal_plans
+
+type MealEntry {
+    day: String
+    meal: String
+    recipe_id: Id
+}
+
+record {
+    user_id: Id
+    week_start: Date
+    entries: List<MealEntry>
+}
+
+event created {
+    user_id: Id
+    week_start: Date
+    entries: List<MealEntry>
+}
+
+event entry_set {
+    day: String
+    meal: String
+    recipe_id: Id
+}
+
+event entry_removed {
+    day: String
+    meal: String
+}
+
+@create
+action create {
+    user_id: Id
+    week_start: Date
+    apply {
+        emit created {
+            user_id: params.user_id
+            week_start: params.week_start
+            entries: []
+        }
+    }
+}
+
+action set_entry {
+    day: String
+    meal: String
+    recipe_id: Id
+    apply {
+        emit entry_set {
+            day: params.day
+            meal: params.meal
+            recipe_id: params.recipe_id
+        }
+    }
+}
+
+action remove_entry {
+    day: String
+    meal: String
+    apply {
+        emit entry_removed {
+            day: params.day
+            meal: params.meal
+        }
+    }
+}

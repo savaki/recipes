@@ -1,0 +1,74 @@
+module meal_plans
+
+test meal_plan_lifecycle {
+    run create {
+        request {
+            name: "create"
+            params: {
+                user_id: "user-1"
+                week_start: "2026-04-06"
+            }
+            meta: {
+                id: "test-1"
+                by: "tester"
+                timestamp: 1700000000000
+                action_id: "cmd-test-1"
+            }
+        }
+        expect ok
+        assert record.user_id == "user-1"
+    }
+
+    run set_entry {
+        request {
+            name: "set_entry"
+            params: {
+                day: "monday"
+                meal: "dinner"
+                recipe_id: "recipe-1"
+            }
+            meta: {
+                id: "test-2"
+                by: "tester"
+                timestamp: 1700000001000
+                action_id: "cmd-test-2"
+            }
+        }
+        expect ok
+    }
+
+    run set_entry {
+        request {
+            name: "set_entry"
+            params: {
+                day: "wednesday"
+                meal: "lunch"
+                recipe_id: "recipe-2"
+            }
+            meta: {
+                id: "test-3"
+                by: "tester"
+                timestamp: 1700000002000
+                action_id: "cmd-test-3"
+            }
+        }
+        expect ok
+    }
+
+    run remove_entry {
+        request {
+            name: "remove_entry"
+            params: {
+                day: "monday"
+                meal: "dinner"
+            }
+            meta: {
+                id: "test-4"
+                by: "tester"
+                timestamp: 1700000003000
+                action_id: "cmd-test-4"
+            }
+        }
+        expect ok
+    }
+}
