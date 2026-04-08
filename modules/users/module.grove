@@ -1,0 +1,61 @@
+module users
+
+record {
+    name: String
+    bio: String
+    avatar: String?
+    status: String = "active"
+}
+
+event created {
+    name: String
+    bio: String
+    avatar: String?
+    status: String
+}
+
+event updated {
+    name: String?
+    bio: String?
+    avatar: String?
+}
+
+event status_changed {
+    status: String
+}
+
+@create
+action create {
+    name: String
+    bio: String = ""
+    avatar: String?
+    apply {
+        emit created {
+            name: params.name
+            bio: params.bio
+            avatar: params.avatar
+            status: "active"
+        }
+    }
+}
+
+action update {
+    name: String?
+    bio: String?
+    avatar: String?
+    apply {
+        emit updated {
+            name: params.name ?? record.name
+            bio: params.bio ?? record.bio
+            avatar: params.avatar ?? record.avatar
+        }
+    }
+}
+
+action suspend {
+    apply {
+        emit status_changed {
+            status: "suspended"
+        }
+    }
+}

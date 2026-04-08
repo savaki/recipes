@@ -1,0 +1,54 @@
+test user_lifecycle {
+    run create {
+        request {
+            name: "create"
+            params: {
+                name: "Alison Roman"
+                bio: "Food columnist and cookbook author"
+            }
+            meta: {
+                id: "test-1"
+                by: "tester"
+                timestamp: 1700000000000
+                action_id: "cmd-test-1"
+            }
+        }
+        expect ok
+        assert record.name == "Alison Roman"
+        assert record.bio == "Food columnist and cookbook author"
+        assert record.status == "active"
+    }
+
+    run update {
+        request {
+            name: "update"
+            params: {
+                name: "Alison Roman-Clark"
+            }
+            meta: {
+                id: "test-1b"
+                by: "tester"
+                timestamp: 1700000000500
+                action_id: "cmd-test-1b"
+            }
+        }
+        expect ok
+        assert record.name == "Alison Roman-Clark"
+        assert record.bio == "Food columnist and cookbook author"
+    }
+
+    run suspend {
+        request {
+            name: "suspend"
+            params: {}
+            meta: {
+                id: "test-2"
+                by: "admin"
+                timestamp: 1700000001000
+                action_id: "cmd-test-2"
+            }
+        }
+        expect ok
+        assert record.status == "suspended"
+    }
+}
