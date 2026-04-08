@@ -1,0 +1,186 @@
+---
+title: "Meal Planner"
+---
+<div class="rc-page">
+    <h1 class="rc-heading" style="text-align: center; margin-bottom: 24px;">Meal Planner</h1>
+
+    <div class="rc-week-nav" id="week-nav">
+        <button id="prev-week">&larr; Previous</button>
+        <span id="week-label"></span>
+        <button id="next-week">Next &rarr;</button>
+    </div>
+
+    <div class="rc-planner" id="planner-grid"></div>
+</div>
+
+<script>
+(async function() {
+    var grid = document.getElementById('planner-grid');
+    var weekLabel = document.getElementById('week-label');
+    var prevBtn = document.getElementById('prev-week');
+    var nextBtn = document.getElementById('next-week');
+
+    var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    var meals = ['Breakfast', 'Lunch', 'Dinner'];
+
+    // Compute Monday of the current week
+    function getMonday(d) {
+        var date = new Date(d);
+        var day = date.getDay();
+        var diff = day === 0 ? -6 : 1 - day;
+        date.setDate(date.getDate() + diff);
+        date.setHours(0, 0, 0, 0);
+        return date;
+    }
+
+    var currentMonday = getMonday(new Date());
+
+    function formatDate(d) {
+        var year = d.getFullYear();
+        var month = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return year + '-' + month + '-' + day;
+    }
+
+    function formatWeekLabel(monday) {
+        var sunday = new Date(monday);
+        sunday.setDate(sunday.getDate() + 6);
+        var opts = { month: 'short', day: 'numeric' };
+        return monday.toLocaleDateString('en-US', opts) + ' \u2013 ' + sunday.toLocaleDateString('en-US', opts) + ', ' + sunday.getFullYear();
+    }
+
+    // Recipe name cache
+    var recipeCache = {};
+
+    async function fetchRecipeName(recipeId) {
+        if (recipeCache[recipeId]) return recipeCache[recipeId];
+        try {
+            var res = await fetch('/api/recipes/records/' + encodeURIComponent(recipeId));
+            if (res.ok) {
+                var data = await res.json();
+                var name = data.record.title || recipeId;
+                recipeCache[recipeId] = name;
+                return name;
+            }
+        } catch (e) {
+            // fall through
+        }
+        return recipeId;
+    }
+
+    async function renderPlanner() {
+        weekLabel.textContent = formatWeekLabel(currentMonday);
+        grid.replaceChildren();
+
+        // Load meal plan for this week
+        var weekStart = formatDate(currentMonday);
+        var res = await fetch('/api/meal_plans/records?_limit=50');
+        var data = await res.json();
+        var plans = (data.items || []).filter(function(item) {
+            return item.record.week_start === weekStart;
+        });
+
+        var plan = plans.length > 0 ? plans[0] : null;
+        var entries = plan ? (plan.record.entries || []) : [];
+
+        // Build a lookup: "day|meal" -> entry
+        var entryMap = {};
+        entries.forEach(function(e) {
+            entryMap[e.day + '|' + e.meal] = e;
+        });
+
+        // Render day headers
+        days.forEach(function(day) {
+            var header = document.createElement('div');
+            header.className = 'rc-planner-header';
+            header.textContent = day;
+            grid.appendChild(header);
+        });
+
+        // Render meal rows
+        for (var m = 0; m < meals.length; m++) {
+            var meal = meals[m];
+            for (var d = 0; d < days.length; d++) {
+                var day = days[d];
+                var cell = document.createElement('div');
+                cell.className = 'rc-planner-cell';
+
+                var label = document.createElement('div');
+                label.className = 'rc-planner-meal-label';
+                label.textContent = meal;
+                cell.appendChild(label);
+
+                var key = day + '|' + meal;
+                var entry = entryMap[key];
+
+                var recipeEl = document.createElement('div');
+                recipeEl.className = 'rc-planner-recipe';
+
+                if (entry && entry.recipe_id) {
+                    recipeEl.textContent = 'Loading...';
+                    // Use an IIFE to capture the correct recipeEl and entry
+                    (function(el, eid) {
+                        fetchRecipeName(eid).then(function(name) {
+                            el.textContent = name;
+                        });
+                    })(recipeEl, entry.recipe_id);
+                }
+
+                cell.appendChild(recipeEl);
+
+                // Click handler to set a recipe
+                (function(cellDay, cellMeal, cellPlan) {
+                    cell.addEventListener('click', function() {
+                        var recipeId = prompt('Enter a recipe ID for ' + cellDay + ' ' + cellMeal + ':');
+                        if (!recipeId) return;
+
+                        if (cellPlan) {
+                            // Plan exists, set entry
+                            api('/api/meal_plans:set_entry', {
+                                id: cellPlan.id,
+                                day: cellDay,
+                                meal: cellMeal,
+                                recipe_id: recipeId
+                            }).then(function() {
+                                renderPlanner();
+                            });
+                        } else {
+                            // Create plan first, then set entry
+                            api('/api/meal_plans:create', {
+                                user_id: 'current-user',
+                                week_start: weekStart
+                            }).then(function(created) {
+                                var newId = created.id || (created.record && created.record.id);
+                                if (newId) {
+                                    return api('/api/meal_plans:set_entry', {
+                                        id: newId,
+                                        day: cellDay,
+                                        meal: cellMeal,
+                                        recipe_id: recipeId
+                                    });
+                                }
+                            }).then(function() {
+                                renderPlanner();
+                            });
+                        }
+                    });
+                })(day, meal, plan);
+
+                grid.appendChild(cell);
+            }
+        }
+    }
+
+    prevBtn.addEventListener('click', function() {
+        currentMonday.setDate(currentMonday.getDate() - 7);
+        renderPlanner();
+    });
+
+    nextBtn.addEventListener('click', function() {
+        currentMonday.setDate(currentMonday.getDate() + 7);
+        renderPlanner();
+    });
+
+    renderPlanner();
+})();
+</script>

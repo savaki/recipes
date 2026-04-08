@@ -1,0 +1,437 @@
+---
+title: "Write a Recipe"
+---
+<div class="rc-page-narrow">
+    <h1 class="rc-heading">Write a Recipe</h1>
+    <p class="rc-byline">Share your favorite dish with the community.</p>
+
+    <form id="recipe-form" up-submit="false" style="margin-top: 32px;">
+
+        <!-- Hero Image Placeholder -->
+        <div class="rc-form-group">
+            <label for="hero-image">Hero Image</label>
+            <div class="rc-hero-placeholder" id="hero-upload-area">
+                <span>Image upload coming soon</span>
+            </div>
+        </div>
+
+        <!-- Title -->
+        <div class="rc-form-group">
+            <label for="recipe-title">Title</label>
+            <input type="text" id="recipe-title" class="rc-input" placeholder="e.g. Pasta alla Norma" required>
+        </div>
+
+        <!-- Description / Headnote -->
+        <div class="rc-form-group">
+            <label for="recipe-description">Description (Headnote)</label>
+            <textarea id="recipe-description" class="rc-textarea" rows="3"
+                      placeholder="A brief introduction to the dish..."></textarea>
+        </div>
+
+        <!-- Author (placeholder for deferred auth) -->
+        <div class="rc-form-group">
+            <label for="recipe-author">Author ID</label>
+            <input type="text" id="recipe-author" class="rc-input" placeholder="your-user-id" value="anonymous">
+        </div>
+
+        <!-- Yield -->
+        <div class="rc-form-group">
+            <label for="recipe-yield">Yield</label>
+            <input type="text" id="recipe-yield" class="rc-input" placeholder="e.g. 4 servings">
+        </div>
+
+        <!-- Difficulty, Prep Time, Cook Time row -->
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <div class="rc-form-group" style="flex: 1; min-width: 140px;">
+                <label for="recipe-difficulty">Difficulty</label>
+                <select id="recipe-difficulty" class="rc-select">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            <div class="rc-form-group" style="flex: 1; min-width: 140px;">
+                <label for="recipe-prep-time">Prep Time</label>
+                <select id="recipe-prep-time" class="rc-select">
+                    <option value="0">None</option>
+                    <option value="5">5 min</option>
+                    <option value="10">10 min</option>
+                    <option value="15">15 min</option>
+                    <option value="20">20 min</option>
+                    <option value="30">30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60">1 hr</option>
+                    <option value="90">1 hr 30 min</option>
+                    <option value="120">2 hr</option>
+                </select>
+            </div>
+            <div class="rc-form-group" style="flex: 1; min-width: 140px;">
+                <label for="recipe-cook-time">Cook Time</label>
+                <select id="recipe-cook-time" class="rc-select">
+                    <option value="0">None</option>
+                    <option value="5">5 min</option>
+                    <option value="10">10 min</option>
+                    <option value="15">15 min</option>
+                    <option value="20">20 min</option>
+                    <option value="30">30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60">1 hr</option>
+                    <option value="90">1 hr 30 min</option>
+                    <option value="120">2 hr</option>
+                    <option value="180">3 hr</option>
+                    <option value="240">4 hr</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Ingredients Builder -->
+        <div class="rc-form-group">
+            <label>Ingredients</label>
+            <div class="rc-list-builder" id="ingredients-builder">
+                <!-- rows inserted here -->
+            </div>
+            <button type="button" class="rc-add-btn" id="add-ingredient-btn">+ Add Ingredient</button>
+            <button type="button" class="rc-add-btn" id="add-ingredient-group-btn" style="margin-top: 8px;">+ Add Group Heading</button>
+        </div>
+
+        <!-- Steps Builder -->
+        <div class="rc-form-group">
+            <label>Steps</label>
+            <div class="rc-list-builder" id="steps-builder">
+                <!-- rows inserted here -->
+            </div>
+            <button type="button" class="rc-add-btn" id="add-step-btn">+ Add Step</button>
+        </div>
+
+        <!-- Tags -->
+        <div class="rc-form-group">
+            <label for="tag-input">Tags</label>
+            <div class="rc-tags" id="tags-display"></div>
+            <input type="text" id="tag-input" class="rc-input" placeholder="Type a tag and press Enter">
+        </div>
+
+        <!-- Cook's Notes -->
+        <div class="rc-form-group">
+            <label for="recipe-notes">Cook's Notes</label>
+            <textarea id="recipe-notes" class="rc-textarea" rows="3"
+                      placeholder="Tips, substitutions, storage instructions..."></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 12px; margin-top: 32px; padding-bottom: 48px;">
+            <button type="button" class="rc-button rc-button-outline" id="save-draft-btn">Save as Draft</button>
+            <button type="button" class="rc-button rc-button-primary" id="publish-btn">Publish</button>
+        </div>
+    </form>
+</div>
+
+<script>
+(function() {
+    // --- State ---
+    var tags = [];
+    var ingredientCounter = 0;
+    var stepCounter = 0;
+
+    // --- DOM refs ---
+    var ingredientsBuilder = document.getElementById('ingredients-builder');
+    var stepsBuilder = document.getElementById('steps-builder');
+    var tagsDisplay = document.getElementById('tags-display');
+    var tagInput = document.getElementById('tag-input');
+
+    // --- Ingredient Builder ---
+    function addIngredientRow(opts) {
+        opts = opts || {};
+        ingredientCounter++;
+        var rowId = 'ing-row-' + ingredientCounter;
+
+        var row = document.createElement('div');
+        row.className = 'rc-list-builder-row';
+        row.id = rowId;
+        row.dataset.type = 'ingredient';
+
+        var qtyInput = document.createElement('input');
+        qtyInput.type = 'text';
+        qtyInput.className = 'rc-input';
+        qtyInput.placeholder = 'Qty';
+        qtyInput.style.maxWidth = '70px';
+        qtyInput.style.flex = '0 0 70px';
+        qtyInput.dataset.field = 'quantity';
+        if (opts.quantity) qtyInput.value = opts.quantity;
+
+        var unitInput = document.createElement('input');
+        unitInput.type = 'text';
+        unitInput.className = 'rc-input';
+        unitInput.placeholder = 'Unit';
+        unitInput.style.maxWidth = '90px';
+        unitInput.style.flex = '0 0 90px';
+        unitInput.dataset.field = 'unit';
+        if (opts.unit) unitInput.value = opts.unit;
+
+        var nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'rc-input';
+        nameInput.placeholder = 'Ingredient name';
+        nameInput.dataset.field = 'name';
+        if (opts.name) nameInput.value = opts.name;
+
+        var removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'rc-remove-btn';
+        removeBtn.textContent = '\u00D7';
+        removeBtn.addEventListener('click', function() {
+            row.remove();
+        });
+
+        row.appendChild(qtyInput);
+        row.appendChild(unitInput);
+        row.appendChild(nameInput);
+        row.appendChild(removeBtn);
+        ingredientsBuilder.appendChild(row);
+    }
+
+    function addIngredientGroupHeading() {
+        ingredientCounter++;
+        var rowId = 'ing-row-' + ingredientCounter;
+
+        var row = document.createElement('div');
+        row.className = 'rc-list-builder-row';
+        row.id = rowId;
+        row.dataset.type = 'group';
+
+        var groupInput = document.createElement('input');
+        groupInput.type = 'text';
+        groupInput.className = 'rc-input';
+        groupInput.placeholder = 'Group heading (e.g. "For the sauce")';
+        groupInput.style.fontWeight = '600';
+        groupInput.dataset.field = 'group';
+
+        var removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'rc-remove-btn';
+        removeBtn.textContent = '\u00D7';
+        removeBtn.addEventListener('click', function() {
+            row.remove();
+        });
+
+        row.appendChild(groupInput);
+        row.appendChild(removeBtn);
+        ingredientsBuilder.appendChild(row);
+    }
+
+    document.getElementById('add-ingredient-btn').addEventListener('click', function() {
+        addIngredientRow();
+    });
+
+    document.getElementById('add-ingredient-group-btn').addEventListener('click', function() {
+        addIngredientGroupHeading();
+    });
+
+    // Start with one empty ingredient row
+    addIngredientRow();
+
+    // --- Steps Builder ---
+    function renumberSteps() {
+        var rows = stepsBuilder.querySelectorAll('.rc-list-builder-row');
+        for (var i = 0; i < rows.length; i++) {
+            var numEl = rows[i].querySelector('[data-field="number"]');
+            if (numEl) numEl.textContent = (i + 1);
+        }
+    }
+
+    function addStepRow(opts) {
+        opts = opts || {};
+        stepCounter++;
+        var rowId = 'step-row-' + stepCounter;
+
+        var row = document.createElement('div');
+        row.className = 'rc-list-builder-row';
+        row.id = rowId;
+        row.style.alignItems = 'flex-start';
+
+        var num = document.createElement('span');
+        num.dataset.field = 'number';
+        num.style.fontFamily = 'var(--rc-font-serif)';
+        num.style.fontSize = '18px';
+        num.style.fontWeight = '700';
+        num.style.color = 'var(--rc-accent)';
+        num.style.minWidth = '28px';
+        num.style.paddingTop = '10px';
+
+        var textArea = document.createElement('textarea');
+        textArea.className = 'rc-textarea';
+        textArea.placeholder = 'Describe this step...';
+        textArea.rows = 2;
+        textArea.dataset.field = 'instruction';
+        if (opts.instruction) textArea.value = opts.instruction;
+
+        var removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'rc-remove-btn';
+        removeBtn.style.paddingTop = '10px';
+        removeBtn.textContent = '\u00D7';
+        removeBtn.addEventListener('click', function() {
+            row.remove();
+            renumberSteps();
+        });
+
+        row.appendChild(num);
+        row.appendChild(textArea);
+        row.appendChild(removeBtn);
+        stepsBuilder.appendChild(row);
+        renumberSteps();
+    }
+
+    document.getElementById('add-step-btn').addEventListener('click', function() {
+        addStepRow();
+    });
+
+    // Start with one empty step row
+    addStepRow();
+
+    // --- Tags ---
+    function renderTags() {
+        tagsDisplay.replaceChildren();
+        tags.forEach(function(tag, idx) {
+            var span = document.createElement('span');
+            span.className = 'rc-tag';
+            span.style.cursor = 'pointer';
+            span.textContent = tag;
+            span.title = 'Click to remove';
+            span.addEventListener('click', function() {
+                tags.splice(idx, 1);
+                renderTags();
+            });
+            tagsDisplay.appendChild(span);
+        });
+    }
+
+    tagInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            var val = tagInput.value.trim();
+            if (val && tags.indexOf(val) === -1) {
+                tags.push(val);
+                renderTags();
+            }
+            tagInput.value = '';
+        }
+    });
+
+    // --- Collect form data ---
+    function collectFormData() {
+        // Gather ingredients
+        var ingredientRows = ingredientsBuilder.querySelectorAll('.rc-list-builder-row');
+        var ingredients = [];
+        var currentGroup = '';
+
+        for (var i = 0; i < ingredientRows.length; i++) {
+            var row = ingredientRows[i];
+            if (row.dataset.type === 'group') {
+                var groupField = row.querySelector('[data-field="group"]');
+                currentGroup = groupField ? groupField.value.trim() : '';
+            } else {
+                var qField = row.querySelector('[data-field="quantity"]');
+                var uField = row.querySelector('[data-field="unit"]');
+                var nField = row.querySelector('[data-field="name"]');
+                var name = nField ? nField.value.trim() : '';
+                if (name) {
+                    ingredients.push({
+                        name: name,
+                        quantity: qField ? qField.value.trim() : '',
+                        unit: uField ? uField.value.trim() : '',
+                        group: currentGroup
+                    });
+                }
+            }
+        }
+
+        // Gather steps
+        var stepRows = stepsBuilder.querySelectorAll('.rc-list-builder-row');
+        var steps = [];
+        for (var j = 0; j < stepRows.length; j++) {
+            var instrField = stepRows[j].querySelector('[data-field="instruction"]');
+            var instruction = instrField ? instrField.value.trim() : '';
+            if (instruction) {
+                steps.push({
+                    instruction: instruction,
+                    order: j + 1
+                });
+            }
+        }
+
+        return {
+            title: document.getElementById('recipe-title').value.trim(),
+            description: document.getElementById('recipe-description').value.trim(),
+            author_id: document.getElementById('recipe-author').value.trim() || 'anonymous',
+            yield: document.getElementById('recipe-yield').value.trim(),
+            prep_time: parseInt(document.getElementById('recipe-prep-time').value, 10) || 0,
+            cook_time: parseInt(document.getElementById('recipe-cook-time').value, 10) || 0,
+            difficulty: document.getElementById('recipe-difficulty').value,
+            ingredients: ingredients,
+            steps: steps,
+            tags: tags.slice(),
+            notes: document.getElementById('recipe-notes').value.trim()
+        };
+    }
+
+    // --- Validation ---
+    function validate(data) {
+        if (!data.title) {
+            alert('Please enter a recipe title.');
+            document.getElementById('recipe-title').focus();
+            return false;
+        }
+        return true;
+    }
+
+    // --- Save / Publish ---
+    function setButtonsDisabled(disabled) {
+        document.getElementById('save-draft-btn').disabled = disabled;
+        document.getElementById('publish-btn').disabled = disabled;
+    }
+
+    async function saveRecipe(andPublish) {
+        var data = collectFormData();
+        if (!validate(data)) return;
+
+        setButtonsDisabled(true);
+
+        try {
+            var result = await api('/api/recipes/create', data);
+
+            if (!result || result.error) {
+                alert('Error saving recipe: ' + (result ? result.error : 'unknown error'));
+                setButtonsDisabled(false);
+                return;
+            }
+
+            var recordId = result.id || (result.record && result.record.id);
+
+            if (andPublish && recordId) {
+                var pubResult = await api('/api/recipes/publish', { id: recordId });
+                if (pubResult && pubResult.error) {
+                    alert('Recipe saved but could not be published: ' + pubResult.error);
+                }
+            }
+
+            // Redirect to the recipe detail page
+            if (recordId) {
+                up.navigate({ url: '/recipes/' + recordId });
+            } else {
+                up.navigate({ url: '/' });
+            }
+        } catch (err) {
+            alert('Network error: ' + err.message);
+            setButtonsDisabled(false);
+        }
+    }
+
+    document.getElementById('save-draft-btn').addEventListener('click', function() {
+        saveRecipe(false);
+    });
+
+    document.getElementById('publish-btn').addEventListener('click', function() {
+        saveRecipe(true);
+    });
+})();
+</script>

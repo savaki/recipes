@@ -1,0 +1,134 @@
+---
+title: "Home"
+---
+<div class="rc-page">
+    <div class="rc-search">
+        <h2>What do you want to cook?</h2>
+        <input type="text" class="rc-search-input" id="search-input"
+               placeholder="Search recipes, ingredients, tags...">
+    </div>
+
+    <div class="rc-tags" id="tag-pills">
+        <a class="rc-tag active" href="/browse" up-follow>All</a>
+        <a class="rc-tag" href="/browse?tag=Italian" up-follow>Italian</a>
+        <a class="rc-tag" href="/browse?tag=Quick+%26+Easy" up-follow>Quick & Easy</a>
+        <a class="rc-tag" href="/browse?tag=Vegetarian" up-follow>Vegetarian</a>
+        <a class="rc-tag" href="/browse?tag=Dinner" up-follow>Dinner</a>
+        <a class="rc-tag" href="/browse?tag=Baking" up-follow>Baking</a>
+        <a class="rc-tag" href="/browse?tag=Breakfast" up-follow>Breakfast</a>
+        <a class="rc-tag" href="/browse?tag=Dessert" up-follow>Dessert</a>
+    </div>
+
+    <div class="rc-card-grid" id="recipe-grid">
+        <div class="rc-empty" id="loading-state">
+            <p>Loading recipes...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+(async function() {
+    const grid = document.getElementById('recipe-grid');
+    const searchInput = document.getElementById('search-input');
+
+    function createRecipeCard(item) {
+        const r = item.record;
+        const totalTime = (r.prep_time || 0) + (r.cook_time || 0);
+        const stars = renderStars(r.rating_avg || 0);
+        const timeStr = totalTime > 0 ? formatTime(totalTime) : '';
+
+        const card = document.createElement('a');
+        card.className = 'rc-card';
+        card.href = '/recipes/' + r.id;
+        card.setAttribute('up-follow', '');
+
+        const img = document.createElement('div');
+        img.className = 'rc-card-image';
+        if (r.hero_image) {
+            const imgEl = document.createElement('img');
+            imgEl.className = 'rc-card-image';
+            imgEl.src = r.hero_image;
+            imgEl.alt = r.title;
+            card.appendChild(imgEl);
+        } else {
+            card.appendChild(img);
+        }
+
+        const body = document.createElement('div');
+        body.className = 'rc-card-body';
+
+        const title = document.createElement('div');
+        title.className = 'rc-card-title';
+        title.textContent = r.title;
+        body.appendChild(title);
+
+        const meta = document.createElement('div');
+        meta.className = 'rc-card-meta';
+        if (r.rating_count > 0) {
+            const starsEl = document.createElement('span');
+            starsEl.className = 'rc-stars';
+            starsEl.textContent = stars;
+            meta.appendChild(starsEl);
+        }
+        if (timeStr) {
+            const timeEl = document.createElement('span');
+            timeEl.textContent = timeStr;
+            meta.appendChild(timeEl);
+        }
+        if (r.difficulty) {
+            const diffEl = document.createElement('span');
+            diffEl.textContent = r.difficulty;
+            meta.appendChild(diffEl);
+        }
+        body.appendChild(meta);
+        card.appendChild(body);
+        return card;
+    }
+
+    async function loadRecipes(search) {
+        let url = '/api/recipes/records?_limit=20&_sort=created_at&_order=desc';
+        if (search) url += '&_q=' + encodeURIComponent(search);
+
+        const res = await fetch(url);
+        const data = await res.json();
+        const recipes = (data.items || []).filter(r => r.record.status === 'published');
+
+        grid.replaceChildren();
+
+        if (recipes.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'rc-empty';
+            const h3 = document.createElement('h3');
+            h3.textContent = 'No recipes yet';
+            const p = document.createElement('p');
+            const link = document.createElement('a');
+            link.href = '/recipes/new';
+            link.textContent = 'Write a recipe';
+            p.textContent = 'Be the first to ';
+            p.appendChild(link);
+            p.append('.');
+            empty.appendChild(h3);
+            empty.appendChild(p);
+            grid.appendChild(empty);
+            return;
+        }
+
+        recipes.forEach(item => grid.appendChild(createRecipeCard(item)));
+    }
+
+    loadRecipes();
+
+    let debounce;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(debounce);
+        debounce = setTimeout(() => loadRecipes(this.value), 300);
+    });
+
+    searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            location.href = '/browse?q=' + encodeURIComponent(this.value);
+        }
+    });
+})();
+</script>

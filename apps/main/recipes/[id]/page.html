@@ -1,0 +1,536 @@
+---
+title: "Recipe"
+---
+<div class="rc-page" id="recipe-page">
+    <div class="rc-empty" id="loading-state">
+        <p>Loading recipe...</p>
+    </div>
+</div>
+
+<script>
+(async function() {
+    const recipeId = '{{ .params.id }}';
+    const page = document.getElementById('recipe-page');
+    const loading = document.getElementById('loading-state');
+
+    // --- Fetch data ---
+
+    let recipe, author, reviews;
+
+    try {
+        const recipeRes = await fetch('/api/recipes/records/' + encodeURIComponent(recipeId));
+        const recipeData = await recipeRes.json();
+        recipe = recipeData.record;
+        if (!recipe) throw new Error('Recipe not found');
+    } catch (e) {
+        loading.replaceChildren();
+        const h3 = document.createElement('h3');
+        h3.textContent = 'Recipe not found';
+        const p = document.createElement('p');
+        const link = document.createElement('a');
+        link.href = '/';
+        link.textContent = 'Back to home';
+        link.setAttribute('up-follow', '');
+        p.appendChild(link);
+        loading.appendChild(h3);
+        loading.appendChild(p);
+        return;
+    }
+
+    // Fetch author and reviews in parallel
+    const [authorData, reviewsData] = await Promise.all([
+        fetch('/api/users/records/' + encodeURIComponent(recipe.author_id))
+            .then(r => r.json()).catch(() => null),
+        fetch('/api/reviews/records?_sort=created_at&_order=desc')
+            .then(r => r.json()).catch(() => ({ items: [] }))
+    ]);
+
+    author = authorData && authorData.record ? authorData.record : null;
+    reviews = (reviewsData.items || [])
+        .filter(item => item.record.recipe_id === recipeId && item.record.status === 'visible');
+
+    // Update page title
+    document.title = recipe.title + ' - Recipes';
+
+    // --- Clear loading state and render ---
+    page.replaceChildren();
+
+    // 1. Hero image
+    if (recipe.hero_image) {
+        const hero = document.createElement('img');
+        hero.className = 'rc-hero';
+        hero.src = recipe.hero_image;
+        hero.alt = recipe.title;
+        page.appendChild(hero);
+    } else {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'rc-hero-placeholder';
+        placeholder.textContent = 'No photo yet';
+        page.appendChild(placeholder);
+    }
+
+    // 2. Centered title block
+    const titleBlock = document.createElement('div');
+    titleBlock.style.textAlign = 'center';
+    titleBlock.style.maxWidth = '720px';
+    titleBlock.style.margin = '0 auto 24px';
+
+    const heading = document.createElement('h1');
+    heading.className = 'rc-heading';
+    heading.textContent = recipe.title;
+    titleBlock.appendChild(heading);
+
+    const byline = document.createElement('div');
+    byline.className = 'rc-byline';
+    byline.textContent = 'By ';
+    if (author) {
+        const authorLink = document.createElement('a');
+        authorLink.href = '/users/' + encodeURIComponent(recipe.author_id);
+        authorLink.setAttribute('up-follow', '');
+        authorLink.textContent = author.name;
+        byline.appendChild(authorLink);
+    } else {
+        const unknownSpan = document.createElement('span');
+        unknownSpan.textContent = 'Unknown Author';
+        byline.appendChild(unknownSpan);
+    }
+    titleBlock.appendChild(byline);
+
+    if (recipe.rating_count > 0) {
+        const ratingRow = document.createElement('div');
+        ratingRow.style.marginTop = '8px';
+
+        const stars = document.createElement('span');
+        stars.className = 'rc-stars';
+        stars.textContent = renderStars(recipe.rating_avg || 0);
+        ratingRow.appendChild(stars);
+
+        const countSpan = document.createElement('span');
+        countSpan.style.marginLeft = '8px';
+        countSpan.style.fontSize = '14px';
+        countSpan.style.color = 'var(--rc-text-muted)';
+        countSpan.textContent = '(' + recipe.rating_count + ' ' +
+            (recipe.rating_count === 1 ? 'rating' : 'ratings') + ')';
+        ratingRow.appendChild(countSpan);
+
+        titleBlock.appendChild(ratingRow);
+    }
+
+    page.appendChild(titleBlock);
+
+    // 3. Headnote (description)
+    if (recipe.description) {
+        const headnote = document.createElement('p');
+        headnote.className = 'rc-headnote';
+        headnote.style.maxWidth = '720px';
+        headnote.style.margin = '0 auto 24px';
+        headnote.style.textAlign = 'center';
+        headnote.textContent = recipe.description;
+        page.appendChild(headnote);
+    }
+
+    // 4. Metadata bar
+    const metaBar = document.createElement('div');
+    metaBar.className = 'rc-meta-bar';
+    metaBar.style.maxWidth = '720px';
+    metaBar.style.margin = '0 auto';
+
+    function addMetaItem(label, value) {
+        if (!value) return;
+        const item = document.createElement('div');
+        item.className = 'rc-meta-item';
+
+        const labelEl = document.createElement('span');
+        labelEl.className = 'rc-label';
+        labelEl.textContent = label;
+        item.appendChild(labelEl);
+
+        const valEl = document.createElement('span');
+        valEl.className = 'value';
+        valEl.textContent = value;
+        item.appendChild(valEl);
+
+        metaBar.appendChild(item);
+    }
+
+    if (recipe.prep_time > 0) addMetaItem('Prep Time', formatTime(recipe.prep_time));
+    if (recipe.cook_time > 0) addMetaItem('Cook Time', formatTime(recipe.cook_time));
+    const totalTime = (recipe.prep_time || 0) + (recipe.cook_time || 0);
+    if (totalTime > 0) addMetaItem('Total Time', formatTime(totalTime));
+    if (recipe.yield) addMetaItem('Yield', recipe.yield);
+    if (recipe.difficulty) {
+        const diffText = recipe.difficulty.charAt(0).toUpperCase() + recipe.difficulty.slice(1);
+        addMetaItem('Difficulty', diffText);
+    }
+
+    if (metaBar.children.length > 0) {
+        page.appendChild(metaBar);
+    }
+
+    // "Save to Collection" button row
+    const actionRow = document.createElement('div');
+    actionRow.style.maxWidth = '720px';
+    actionRow.style.margin = '20px auto';
+    actionRow.style.display = 'flex';
+    actionRow.style.gap = '12px';
+
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'rc-button rc-button-outline';
+    saveBtn.type = 'button';
+    saveBtn.textContent = 'Save to Collection';
+    saveBtn.addEventListener('click', async function() {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+        try {
+            await api('/api/collections:add_recipe', { recipe_id: recipeId });
+            saveBtn.textContent = 'Saved!';
+        } catch (e) {
+            saveBtn.textContent = 'Save to Collection';
+            saveBtn.disabled = false;
+        }
+    });
+    actionRow.appendChild(saveBtn);
+    page.appendChild(actionRow);
+
+    // 5. Two-column body: ingredients + steps
+    const body = document.createElement('div');
+    body.className = 'rc-recipe-body';
+
+    // Ingredients sidebar
+    const ingredientsCol = document.createElement('div');
+    ingredientsCol.className = 'rc-ingredients';
+
+    const ingTitle = document.createElement('h3');
+    ingTitle.textContent = 'Ingredients';
+    ingredientsCol.appendChild(ingTitle);
+
+    const ingredients = recipe.ingredients || [];
+    if (ingredients.length > 0) {
+        // Group ingredients by group name
+        const groups = {};
+        const groupOrder = [];
+        ingredients.forEach(function(ing) {
+            const g = ing.group || '';
+            if (!groups[g]) {
+                groups[g] = [];
+                groupOrder.push(g);
+            }
+            groups[g].push(ing);
+        });
+
+        groupOrder.forEach(function(groupName) {
+            const groupDiv = document.createElement('div');
+            groupDiv.className = 'rc-ingredient-group';
+
+            if (groupName) {
+                const groupH4 = document.createElement('h4');
+                groupH4.textContent = groupName.charAt(0).toUpperCase() + groupName.slice(1);
+                groupDiv.appendChild(groupH4);
+            }
+
+            const list = document.createElement('ul');
+            list.className = 'rc-ingredient-list';
+
+            groups[groupName].forEach(function(ing) {
+                const li = document.createElement('li');
+                const parts = [];
+                if (ing.quantity) parts.push(ing.quantity);
+                if (ing.unit) parts.push(ing.unit);
+                if (ing.name) parts.push(ing.name);
+                li.textContent = parts.join(' ');
+                list.appendChild(li);
+            });
+
+            groupDiv.appendChild(list);
+            ingredientsCol.appendChild(groupDiv);
+        });
+    } else {
+        const emptyIng = document.createElement('p');
+        emptyIng.style.color = 'var(--rc-text-muted)';
+        emptyIng.style.fontSize = '14px';
+        emptyIng.textContent = 'No ingredients listed.';
+        ingredientsCol.appendChild(emptyIng);
+    }
+
+    body.appendChild(ingredientsCol);
+
+    // Steps main column
+    const stepsCol = document.createElement('div');
+    stepsCol.className = 'rc-steps';
+
+    const stepsTitle = document.createElement('h3');
+    stepsTitle.textContent = 'Preparation';
+    stepsCol.appendChild(stepsTitle);
+
+    const steps = (recipe.steps || []).slice().sort(function(a, b) {
+        return (a.order || 0) - (b.order || 0);
+    });
+
+    if (steps.length > 0) {
+        steps.forEach(function(step, idx) {
+            const stepDiv = document.createElement('div');
+            stepDiv.className = 'rc-step';
+
+            const num = document.createElement('div');
+            num.className = 'rc-step-number';
+            num.textContent = String(idx + 1);
+            stepDiv.appendChild(num);
+
+            const textWrap = document.createElement('div');
+            const textEl = document.createElement('p');
+            textEl.className = 'rc-step-text';
+            textEl.textContent = step.instruction;
+            textWrap.appendChild(textEl);
+
+            if (step.photo) {
+                const photo = document.createElement('img');
+                photo.className = 'rc-step-photo';
+                photo.src = step.photo;
+                photo.alt = 'Step ' + (idx + 1);
+                textWrap.appendChild(photo);
+            }
+
+            stepDiv.appendChild(textWrap);
+            stepsCol.appendChild(stepDiv);
+        });
+    } else {
+        const emptySteps = document.createElement('p');
+        emptySteps.style.color = 'var(--rc-text-muted)';
+        emptySteps.style.fontSize = '14px';
+        emptySteps.textContent = 'No steps listed.';
+        stepsCol.appendChild(emptySteps);
+    }
+
+    body.appendChild(stepsCol);
+    page.appendChild(body);
+
+    // 6. Cook's notes
+    if (recipe.notes) {
+        const notesSection = document.createElement('div');
+        notesSection.className = 'rc-notes';
+
+        const notesTitle = document.createElement('h3');
+        notesTitle.textContent = "Cook's Notes";
+        notesSection.appendChild(notesTitle);
+
+        const notesText = document.createElement('p');
+        notesText.textContent = recipe.notes;
+        notesSection.appendChild(notesText);
+
+        page.appendChild(notesSection);
+    }
+
+    // 7. Reviews section
+    const reviewsSection = document.createElement('div');
+    reviewsSection.className = 'rc-reviews';
+
+    const reviewsTitle = document.createElement('h3');
+    reviewsTitle.textContent = 'Reviews (' + reviews.length + ')';
+    reviewsSection.appendChild(reviewsTitle);
+
+    // Review form
+    const form = document.createElement('div');
+    form.className = 'rc-review-form';
+
+    const formHeading = document.createElement('h4');
+    formHeading.style.fontFamily = 'var(--rc-font-serif)';
+    formHeading.style.fontSize = '18px';
+    formHeading.style.marginBottom = '12px';
+    formHeading.textContent = 'Leave a Review';
+    form.appendChild(formHeading);
+
+    // Star input
+    const starInput = document.createElement('div');
+    starInput.className = 'rc-star-input';
+    let selectedRating = 0;
+
+    for (let i = 1; i <= 5; i++) {
+        const starBtn = document.createElement('button');
+        starBtn.type = 'button';
+        starBtn.textContent = '\u2605';
+        starBtn.dataset.value = String(i);
+        starBtn.addEventListener('click', function() {
+            selectedRating = i;
+            updateStarButtons();
+        });
+        starBtn.addEventListener('mouseenter', function() {
+            highlightStars(i);
+        });
+        starBtn.addEventListener('mouseleave', function() {
+            updateStarButtons();
+        });
+        starInput.appendChild(starBtn);
+    }
+
+    function highlightStars(upTo) {
+        var buttons = starInput.querySelectorAll('button');
+        buttons.forEach(function(btn, idx) {
+            if (idx < upTo) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+
+    function updateStarButtons() {
+        highlightStars(selectedRating);
+    }
+
+    form.appendChild(starInput);
+
+    // Review text area
+    const textGroup = document.createElement('div');
+    textGroup.className = 'rc-form-group';
+    const textLabel = document.createElement('label');
+    textLabel.textContent = 'Your review';
+    textLabel.setAttribute('for', 'review-body');
+    textGroup.appendChild(textLabel);
+    const textarea = document.createElement('textarea');
+    textarea.className = 'rc-textarea';
+    textarea.id = 'review-body';
+    textarea.placeholder = 'Share your experience with this recipe...';
+    textGroup.appendChild(textarea);
+    form.appendChild(textGroup);
+
+    // Submit button
+    const submitBtn = document.createElement('button');
+    submitBtn.className = 'rc-button rc-button-primary';
+    submitBtn.type = 'button';
+    submitBtn.textContent = 'Submit Review';
+
+    const formMessage = document.createElement('span');
+    formMessage.style.marginLeft = '12px';
+    formMessage.style.fontSize = '14px';
+
+    submitBtn.addEventListener('click', async function() {
+        formMessage.textContent = '';
+        formMessage.style.color = '';
+
+        if (selectedRating === 0) {
+            formMessage.textContent = 'Please select a star rating.';
+            formMessage.style.color = 'var(--rc-accent)';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        try {
+            await api('/api/reviews:create', {
+                recipe_id: recipeId,
+                user_id: 'anonymous',
+                rating: selectedRating,
+                body: textarea.value
+            });
+
+            formMessage.textContent = 'Review submitted!';
+            formMessage.style.color = 'green';
+            submitBtn.textContent = 'Submit Review';
+            submitBtn.disabled = false;
+            textarea.value = '';
+            selectedRating = 0;
+            updateStarButtons();
+
+            // Reload reviews
+            try {
+                const newData = await fetch('/api/reviews/records?_sort=created_at&_order=desc')
+                    .then(function(r) { return r.json(); });
+                reviews = (newData.items || [])
+                    .filter(function(item) {
+                        return item.record.recipe_id === recipeId && item.record.status === 'visible';
+                    });
+                renderReviewList();
+                reviewsTitle.textContent = 'Reviews (' + reviews.length + ')';
+            } catch (ignore) {}
+
+        } catch (e) {
+            formMessage.textContent = 'Failed to submit. Please try again.';
+            formMessage.style.color = 'var(--rc-accent)';
+            submitBtn.textContent = 'Submit Review';
+            submitBtn.disabled = false;
+        }
+    });
+
+    const btnRow = document.createElement('div');
+    btnRow.style.display = 'flex';
+    btnRow.style.alignItems = 'center';
+    btnRow.appendChild(submitBtn);
+    btnRow.appendChild(formMessage);
+    form.appendChild(btnRow);
+
+    reviewsSection.appendChild(form);
+
+    // Review list container
+    const reviewList = document.createElement('div');
+    reviewList.id = 'review-list';
+    reviewsSection.appendChild(reviewList);
+
+    function renderReviewList() {
+        reviewList.replaceChildren();
+
+        if (reviews.length === 0) {
+            const emptyReviews = document.createElement('p');
+            emptyReviews.style.color = 'var(--rc-text-muted)';
+            emptyReviews.style.padding = '16px 0';
+            emptyReviews.textContent = 'No reviews yet. Be the first to share your thoughts!';
+            reviewList.appendChild(emptyReviews);
+            return;
+        }
+
+        reviews.forEach(function(item) {
+            var rev = item.record;
+            var reviewEl = document.createElement('div');
+            reviewEl.className = 'rc-review';
+
+            var header = document.createElement('div');
+            header.className = 'rc-review-header';
+
+            var avatar = document.createElement('div');
+            avatar.className = 'rc-review-avatar';
+            header.appendChild(avatar);
+
+            var info = document.createElement('div');
+
+            var authorName = document.createElement('div');
+            authorName.className = 'rc-review-author';
+            authorName.textContent = rev.user_id === 'anonymous' ? 'Anonymous' : rev.user_id;
+            info.appendChild(authorName);
+
+            var starsEl = document.createElement('div');
+            starsEl.className = 'rc-stars';
+            starsEl.textContent = renderStars(rev.rating || 0);
+            info.appendChild(starsEl);
+
+            header.appendChild(info);
+            reviewEl.appendChild(header);
+
+            if (rev.body) {
+                var bodyEl = document.createElement('div');
+                bodyEl.className = 'rc-review-body';
+                bodyEl.textContent = rev.body;
+                reviewEl.appendChild(bodyEl);
+            }
+
+            if (rev.photos && rev.photos.length > 0) {
+                var photosRow = document.createElement('div');
+                photosRow.className = 'rc-review-photos';
+                rev.photos.forEach(function(photoUrl) {
+                    var img = document.createElement('img');
+                    img.className = 'rc-review-photo';
+                    img.src = photoUrl;
+                    img.alt = 'Review photo';
+                    photosRow.appendChild(img);
+                });
+                reviewEl.appendChild(photosRow);
+            }
+
+            reviewList.appendChild(reviewEl);
+        });
+    }
+
+    renderReviewList();
+
+    page.appendChild(reviewsSection);
+})();
+</script>

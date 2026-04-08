@@ -1,0 +1,189 @@
+---
+title: "Browse Recipes"
+---
+<div class="rc-page">
+    <div class="rc-search">
+        <h2>Browse Recipes</h2>
+        <input type="text" class="rc-search-input" id="browse-search"
+               placeholder="Search recipes, ingredients, tags...">
+    </div>
+
+    <div class="rc-tags" id="browse-tags">
+        <a class="rc-tag" data-tag="" href="/browse" up-follow>All</a>
+        <a class="rc-tag" data-tag="Italian" href="/browse?tag=Italian" up-follow>Italian</a>
+        <a class="rc-tag" data-tag="Quick & Easy" href="/browse?tag=Quick+%26+Easy" up-follow>Quick & Easy</a>
+        <a class="rc-tag" data-tag="Vegetarian" href="/browse?tag=Vegetarian" up-follow>Vegetarian</a>
+        <a class="rc-tag" data-tag="Dinner" href="/browse?tag=Dinner" up-follow>Dinner</a>
+        <a class="rc-tag" data-tag="Baking" href="/browse?tag=Baking" up-follow>Baking</a>
+        <a class="rc-tag" data-tag="Breakfast" href="/browse?tag=Breakfast" up-follow>Breakfast</a>
+        <a class="rc-tag" data-tag="Dessert" href="/browse?tag=Dessert" up-follow>Dessert</a>
+    </div>
+
+    <div class="rc-card-grid" id="browse-grid">
+        <div class="rc-empty" id="browse-loading">
+            <p>Loading recipes...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+(async function() {
+    var grid = document.getElementById('browse-grid');
+    var searchInput = document.getElementById('browse-search');
+    var tagLinks = document.querySelectorAll('#browse-tags .rc-tag');
+
+    var params = new URLSearchParams(window.location.search);
+    var currentQuery = params.get('q') || '';
+    var currentTag = params.get('tag') || '';
+
+    // Pre-fill search input from query param
+    if (currentQuery) {
+        searchInput.value = currentQuery;
+    }
+
+    // Highlight active tag
+    tagLinks.forEach(function(link) {
+        var linkTag = link.getAttribute('data-tag');
+        if (linkTag === currentTag) {
+            link.classList.add('active');
+        } else {
+            link.classList.remove('active');
+        }
+    });
+
+    // Intercept tag clicks to stay on this page with filtering
+    tagLinks.forEach(function(link) {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var tag = link.getAttribute('data-tag');
+            currentTag = tag;
+            tagLinks.forEach(function(l) { l.classList.remove('active'); });
+            link.classList.add('active');
+
+            var newUrl = '/browse';
+            var newParams = new URLSearchParams();
+            if (currentQuery) newParams.set('q', currentQuery);
+            if (currentTag) newParams.set('tag', currentTag);
+            var qs = newParams.toString();
+            if (qs) newUrl += '?' + qs;
+            history.replaceState(null, '', newUrl);
+
+            loadRecipes();
+        });
+    });
+
+    function createRecipeCard(item) {
+        var r = item.record;
+        var totalTime = (r.prep_time || 0) + (r.cook_time || 0);
+        var stars = renderStars(r.rating_avg || 0);
+        var timeStr = totalTime > 0 ? formatTime(totalTime) : '';
+
+        var card = document.createElement('a');
+        card.className = 'rc-card';
+        card.href = '/recipes/' + r.id;
+        card.setAttribute('up-follow', '');
+
+        if (r.hero_image) {
+            var imgEl = document.createElement('img');
+            imgEl.className = 'rc-card-image';
+            imgEl.src = r.hero_image;
+            imgEl.alt = r.title;
+            card.appendChild(imgEl);
+        } else {
+            var placeholder = document.createElement('div');
+            placeholder.className = 'rc-card-image';
+            card.appendChild(placeholder);
+        }
+
+        var body = document.createElement('div');
+        body.className = 'rc-card-body';
+
+        var title = document.createElement('div');
+        title.className = 'rc-card-title';
+        title.textContent = r.title;
+        body.appendChild(title);
+
+        var meta = document.createElement('div');
+        meta.className = 'rc-card-meta';
+        if (r.rating_count > 0) {
+            var starsEl = document.createElement('span');
+            starsEl.className = 'rc-stars';
+            starsEl.textContent = stars;
+            meta.appendChild(starsEl);
+        }
+        if (timeStr) {
+            var timeEl = document.createElement('span');
+            timeEl.textContent = timeStr;
+            meta.appendChild(timeEl);
+        }
+        if (r.difficulty) {
+            var diffEl = document.createElement('span');
+            diffEl.textContent = r.difficulty;
+            meta.appendChild(diffEl);
+        }
+        body.appendChild(meta);
+        card.appendChild(body);
+        return card;
+    }
+
+    async function loadRecipes() {
+        var url = '/api/recipes/records?_limit=50&_sort=created_at&_order=desc';
+        if (currentQuery) url += '&_q=' + encodeURIComponent(currentQuery);
+
+        var res = await fetch(url);
+        var data = await res.json();
+        var recipes = (data.items || []).filter(function(r) {
+            return r.record.status === 'published';
+        });
+
+        // Client-side tag filter
+        if (currentTag) {
+            recipes = recipes.filter(function(r) {
+                var tags = r.record.tags || [];
+                return tags.indexOf(currentTag) !== -1;
+            });
+        }
+
+        grid.replaceChildren();
+
+        if (recipes.length === 0) {
+            var empty = document.createElement('div');
+            empty.className = 'rc-empty';
+            var h3 = document.createElement('h3');
+            h3.textContent = 'No recipes found';
+            var p = document.createElement('p');
+            p.textContent = 'Try a different search or tag.';
+            empty.appendChild(h3);
+            empty.appendChild(p);
+            grid.appendChild(empty);
+            return;
+        }
+
+        recipes.forEach(function(item) {
+            grid.appendChild(createRecipeCard(item));
+        });
+    }
+
+    loadRecipes();
+
+    var debounce;
+    searchInput.addEventListener('input', function() {
+        var self = this;
+        clearTimeout(debounce);
+        debounce = setTimeout(function() {
+            currentQuery = self.value;
+
+            var newUrl = '/browse';
+            var newParams = new URLSearchParams();
+            if (currentQuery) newParams.set('q', currentQuery);
+            if (currentTag) newParams.set('tag', currentTag);
+            var qs = newParams.toString();
+            if (qs) newUrl += '?' + qs;
+            history.replaceState(null, '', newUrl);
+
+            loadRecipes();
+        }, 300);
+    });
+})();
+</script>

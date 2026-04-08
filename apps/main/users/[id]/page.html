@@ -1,0 +1,144 @@
+---
+title: "Author Profile"
+---
+<div class="rc-page">
+    <div class="rc-profile-header" id="profile-header">
+        <div class="rc-empty" id="profile-loading">
+            <p>Loading profile...</p>
+        </div>
+    </div>
+
+    <h2 class="rc-subheading" id="recipes-heading" style="display:none; margin-bottom: 16px;">Recipes</h2>
+    <div class="rc-card-grid" id="profile-recipes"></div>
+</div>
+
+<script>
+(async function() {
+    var userId = '{{ .params.id }}';
+    var header = document.getElementById('profile-header');
+    var recipesHeading = document.getElementById('recipes-heading');
+    var recipesGrid = document.getElementById('profile-recipes');
+
+    // Load user profile
+    var userRes = await fetch('/api/users/records/' + encodeURIComponent(userId));
+    if (!userRes.ok) {
+        header.replaceChildren();
+        var err = document.createElement('div');
+        err.className = 'rc-empty';
+        var h3 = document.createElement('h3');
+        h3.textContent = 'User not found';
+        var p = document.createElement('p');
+        p.textContent = 'This profile does not exist.';
+        err.appendChild(h3);
+        err.appendChild(p);
+        header.appendChild(err);
+        return;
+    }
+
+    var userData = await userRes.json();
+    var user = userData.record;
+
+    // Render profile header
+    header.replaceChildren();
+
+    var avatar = document.createElement('img');
+    avatar.className = 'rc-profile-avatar';
+    if (user.avatar) {
+        avatar.src = user.avatar;
+        avatar.alt = user.name;
+    }
+    header.appendChild(avatar);
+
+    var info = document.createElement('div');
+
+    var name = document.createElement('h1');
+    name.className = 'rc-heading';
+    name.textContent = user.name;
+    info.appendChild(name);
+
+    if (user.bio) {
+        var bio = document.createElement('p');
+        bio.className = 'rc-byline';
+        bio.textContent = user.bio;
+        info.appendChild(bio);
+    }
+
+    header.appendChild(info);
+
+    // Load recipes by this author
+    var recipesRes = await fetch('/api/recipes/records?_limit=50&_sort=created_at&_order=desc');
+    var recipesData = await recipesRes.json();
+    var recipes = (recipesData.items || []).filter(function(item) {
+        return item.record.author_id === userId && item.record.status === 'published';
+    });
+
+    if (recipes.length === 0) {
+        var empty = document.createElement('div');
+        empty.className = 'rc-empty';
+        var emptyH3 = document.createElement('h3');
+        emptyH3.textContent = 'No recipes yet';
+        var emptyP = document.createElement('p');
+        emptyP.textContent = 'This author has not published any recipes.';
+        empty.appendChild(emptyH3);
+        empty.appendChild(emptyP);
+        recipesGrid.appendChild(empty);
+        return;
+    }
+
+    recipesHeading.style.display = '';
+
+    recipes.forEach(function(item) {
+        var r = item.record;
+        var totalTime = (r.prep_time || 0) + (r.cook_time || 0);
+        var stars = renderStars(r.rating_avg || 0);
+        var timeStr = totalTime > 0 ? formatTime(totalTime) : '';
+
+        var card = document.createElement('a');
+        card.className = 'rc-card';
+        card.href = '/recipes/' + r.id;
+        card.setAttribute('up-follow', '');
+
+        if (r.hero_image) {
+            var imgEl = document.createElement('img');
+            imgEl.className = 'rc-card-image';
+            imgEl.src = r.hero_image;
+            imgEl.alt = r.title;
+            card.appendChild(imgEl);
+        } else {
+            var placeholder = document.createElement('div');
+            placeholder.className = 'rc-card-image';
+            card.appendChild(placeholder);
+        }
+
+        var body = document.createElement('div');
+        body.className = 'rc-card-body';
+
+        var title = document.createElement('div');
+        title.className = 'rc-card-title';
+        title.textContent = r.title;
+        body.appendChild(title);
+
+        var meta = document.createElement('div');
+        meta.className = 'rc-card-meta';
+        if (r.rating_count > 0) {
+            var starsEl = document.createElement('span');
+            starsEl.className = 'rc-stars';
+            starsEl.textContent = stars;
+            meta.appendChild(starsEl);
+        }
+        if (timeStr) {
+            var timeEl = document.createElement('span');
+            timeEl.textContent = timeStr;
+            meta.appendChild(timeEl);
+        }
+        if (r.difficulty) {
+            var diffEl = document.createElement('span');
+            diffEl.textContent = r.difficulty;
+            meta.appendChild(diffEl);
+        }
+        body.appendChild(meta);
+        card.appendChild(body);
+        recipesGrid.appendChild(card);
+    });
+})();
+</script>

@@ -1,0 +1,110 @@
+---
+title: "Recipe Box"
+---
+<div class="rc-page">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+        <h1 class="rc-heading" style="margin-bottom: 0;">Recipe Box</h1>
+        <button class="rc-button rc-button-primary" id="create-collection-btn">Create Collection</button>
+    </div>
+
+    <div class="rc-collection-grid" id="collections-grid">
+        <div class="rc-empty" id="collections-loading">
+            <p>Loading collections...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+(async function() {
+    var grid = document.getElementById('collections-grid');
+    var createBtn = document.getElementById('create-collection-btn');
+
+    async function loadCollections() {
+        var res = await fetch('/api/collections/records?_limit=50&_sort=created_at&_order=desc');
+        var data = await res.json();
+        var collections = data.items || [];
+
+        grid.replaceChildren();
+
+        if (collections.length === 0) {
+            var empty = document.createElement('div');
+            empty.className = 'rc-empty';
+            empty.style.gridColumn = '1 / -1';
+            var h3 = document.createElement('h3');
+            h3.textContent = 'No collections yet';
+            var p = document.createElement('p');
+            p.textContent = 'Create a collection to save and organize your favorite recipes.';
+            empty.appendChild(h3);
+            empty.appendChild(p);
+            grid.appendChild(empty);
+            return;
+        }
+
+        collections.forEach(function(item) {
+            var c = item.record;
+            var recipeCount = (c.recipe_ids || []).length;
+
+            var card = document.createElement('div');
+            card.className = 'rc-collection-card';
+            card.style.cursor = 'pointer';
+
+            var name = document.createElement('div');
+            name.className = 'rc-collection-name';
+            name.textContent = c.name;
+            card.appendChild(name);
+
+            if (c.description) {
+                var desc = document.createElement('p');
+                desc.className = 'rc-byline';
+                desc.style.marginTop = '4px';
+                desc.style.marginBottom = '8px';
+                desc.textContent = c.description;
+                card.appendChild(desc);
+            }
+
+            var count = document.createElement('div');
+            count.className = 'rc-collection-count';
+            count.textContent = recipeCount + ' recipe' + (recipeCount !== 1 ? 's' : '');
+            card.appendChild(count);
+
+            card.addEventListener('click', function() {
+                showCollectionDetail(c, recipeCount);
+            });
+
+            grid.appendChild(card);
+        });
+    }
+
+    function showCollectionDetail(collection, recipeCount) {
+        var ids = collection.recipe_ids || [];
+        var message = collection.name + '\n\n';
+        if (collection.description) {
+            message += collection.description + '\n\n';
+        }
+        message += recipeCount + ' recipe' + (recipeCount !== 1 ? 's' : '') + ' saved.';
+        if (ids.length > 0) {
+            message += '\n\nRecipe IDs:\n' + ids.join('\n');
+        }
+        alert(message);
+    }
+
+    createBtn.addEventListener('click', async function() {
+        var name = prompt('Collection name:');
+        if (!name) return;
+        var description = prompt('Description (optional):') || '';
+
+        try {
+            await api('/api/collections:create', {
+                user_id: 'current-user',
+                name: name,
+                description: description
+            });
+            loadCollections();
+        } catch (err) {
+            alert('Failed to create collection. Please try again.');
+        }
+    });
+
+    loadCollections();
+})();
+</script>

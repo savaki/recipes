@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipes</title>
+    <link rel="stylesheet" href="https://unpkg.com/@manzanohq/components@0.1.7/cdn/themes/manzano.css">
+    <link rel="stylesheet" href="/assets/theme.css">
+    <link rel="stylesheet" href="https://unpkg.com/unpoly@3/unpoly.min.css">
+    <script type="module" src="https://unpkg.com/@manzanohq/components@0.1.7/cdn/manzano.js"></script>
+    <script src="https://unpkg.com/unpoly@3/unpoly.min.js"></script>
+    <script src="/assets/app.js"></script>
+</head>
+<body>
+    <nav class="rc-nav">
+        <div class="rc-nav-inner">
+            <a href="/" class="rc-logo" up-follow>Recipes</a>
+            <div class="rc-nav-links">
+                <a href="/browse" up-follow>Browse</a>
+                <a href="/my/collections" up-follow>Recipe Box</a>
+                <a href="/my/meal-plan" up-follow>Meal Plan</a>
+                <a href="/recipes/new" up-follow>Write a Recipe</a>
+            </div>
+        </div>
+    </nav>
+    <main up-main>
+        {{ .children | trusted }}
+    </main>
+</body>
+</html>
