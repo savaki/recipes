@@ -1,6 +1,8 @@
+// API routes for recipe reviews (create, update, hide)
 module reviews_api
 
 route {
+    // POST /api/reviews:create — submit a review for a recipe with rating, body, and optional photos
     POST create {
         data result {
             invoke reviews.create {
@@ -13,6 +15,7 @@ route {
         }
     }
 
+    // POST /api/reviews:update — edit a review's rating, body, or photos by id
     POST update {
         data result {
             invoke reviews.update {
@@ -24,6 +27,7 @@ route {
         }
     }
 
+    // POST /api/reviews:hide — hide a review from public display by id
     POST hide {
         data result {
             invoke reviews.hide {

@@ -1,4 +1,6 @@
+// Tests for the users module: create, update, and suspend lifecycle
 test user_lifecycle {
+    // Create a new user and verify initial fields and active status
     run create {
         request {
             name: "create"
@@ -19,6 +21,7 @@ test user_lifecycle {
         assert record.status == "active"
     }
 
+    // Update the user's name and verify bio is unchanged
     run update {
         request {
             name: "update"
@@ -37,6 +40,7 @@ test user_lifecycle {
         assert record.bio == "Food columnist and cookbook author"
     }
 
+    // Suspend the user and verify status transitions to suspended
     run suspend {
         request {
             name: "suspend"

@@ -1,6 +1,8 @@
+// API routes for user account management (create, update, suspend)
 module users_api
 
 route {
+    // POST /api/users:create — register a new user with name, bio, and avatar
     POST create {
         data result {
             invoke users.create {
@@ -11,6 +13,7 @@ route {
         }
     }
 
+    // POST /api/users:update — update an existing user's name, bio, or avatar by id
     POST update {
         data result {
             invoke users.update {
@@ -22,6 +25,7 @@ route {
         }
     }
 
+    // POST /api/users:suspend — suspend a user account by id
     POST suspend {
         data result {
             invoke users.suspend {

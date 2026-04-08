@@ -1,6 +1,8 @@
 module meal_plans
 
+// Tests for the meal_plans module: create, set entries, and remove entries
 test meal_plan_lifecycle {
+    // Create a meal plan for a given user and week
     run create {
         request {
             name: "create"
@@ -19,6 +21,7 @@ test meal_plan_lifecycle {
         assert record.user_id == "user-1"
     }
 
+    // Assign a recipe to Monday dinner
     run set_entry {
         request {
             name: "set_entry"
@@ -37,6 +40,7 @@ test meal_plan_lifecycle {
         expect ok
     }
 
+    // Assign a different recipe to Wednesday lunch
     run set_entry {
         request {
             name: "set_entry"
@@ -55,6 +59,7 @@ test meal_plan_lifecycle {
         expect ok
     }
 
+    // Remove the Monday dinner entry from the plan
     run remove_entry {
         request {
             name: "remove_entry"

@@ -1,6 +1,8 @@
+// API routes for recipe lifecycle (create, update, publish, unpublish, update_rating)
 module recipes_api
 
 route {
+    // POST /api/recipes:create — create a new recipe with full details (title, ingredients, steps, tags, etc.)
     POST create {
         data result {
             invoke recipes.create {
@@ -20,6 +22,7 @@ route {
         }
     }
 
+    // POST /api/recipes:update — update recipe fields (title, ingredients, steps, etc.) by id
     POST update {
         data result {
             invoke recipes.update {
@@ -39,6 +42,7 @@ route {
         }
     }
 
+    // POST /api/recipes:publish — publish a recipe, making it publicly visible
     POST publish {
         data result {
             invoke recipes.publish {
@@ -47,6 +51,7 @@ route {
         }
     }
 
+    // POST /api/recipes:unpublish — unpublish a recipe, hiding it from public view
     POST unpublish {
         data result {
             invoke recipes.unpublish {
@@ -55,6 +60,7 @@ route {
         }
     }
 
+    // POST /api/recipes:update_rating — recalculate and set a recipe's rating_avg and rating_count
     POST update_rating {
         data result {
             invoke recipes.update_rating {

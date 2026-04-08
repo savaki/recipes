@@ -1,5 +1,11 @@
+// User profiles module
+// Manages user identity, biography, avatar, and account status lifecycle.
+
 module users
 
+// --- Record ---
+
+// A user profile with display info and account status
 record {
     name: String
     bio: String
@@ -7,6 +13,9 @@ record {
     status: String = "active"
 }
 
+// --- Events ---
+
+// Captures initial profile creation with all fields
 event created {
     name: String
     bio: String
@@ -14,16 +23,21 @@ event created {
     status: String
 }
 
+// Captures partial profile updates
 event updated {
     name: String?
     bio: String?
     avatar: File?
 }
 
+// Captures account status transitions (active, suspended)
 event status_changed {
     status: String
 }
 
+// --- Actions ---
+
+// Create a new user profile. Sets status to "active" by default.
 @create
 action create {
     name: String
@@ -39,6 +53,7 @@ action create {
     }
 }
 
+// Update profile fields. Unchanged fields fall back to current values.
 action update {
     name: String?
     bio: String?
@@ -52,6 +67,7 @@ action update {
     }
 }
 
+// Suspend a user account, preventing further activity
 action suspend {
     apply {
         emit status_changed {

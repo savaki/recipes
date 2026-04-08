@@ -1,34 +1,52 @@
+// Meal planning module
+// Weekly meal calendar that assigns recipes to day/meal slots
+// (e.g. Monday breakfast, Wednesday dinner).
+
 module meal_plans
 
+// --- Types ---
+
+// A single slot in the weekly plan: day + meal type mapped to a recipe
 type MealEntry {
     day: String
     meal: String
     recipe_id: Id
 }
 
+// --- Record ---
+
+// A weekly meal plan owned by a user, starting on a given date
 record {
     user_id: Id
     week_start: Date
     entries: List<MealEntry>
 }
 
+// --- Events ---
+
+// Captures creation of a new empty weekly plan
 event created {
     user_id: Id
     week_start: Date
     entries: List<MealEntry>
 }
 
+// Captures assigning a recipe to a day/meal slot
 event entry_set {
     day: String
     meal: String
     recipe_id: Id
 }
 
+// Captures clearing a recipe from a day/meal slot
 event entry_removed {
     day: String
     meal: String
 }
 
+// --- Actions ---
+
+// Create a new empty meal plan for a given week
 @create
 action create {
     user_id: Id
@@ -42,6 +60,7 @@ action create {
     }
 }
 
+// Assign a recipe to a specific day and meal slot
 action set_entry {
     day: String
     meal: String
@@ -55,6 +74,7 @@ action set_entry {
     }
 }
 
+// Clear a recipe from a specific day and meal slot
 action remove_entry {
     day: String
     meal: String

@@ -1,6 +1,8 @@
 module recipes
 
+// Tests for the recipes module: create, update, publish, unpublish, and rating lifecycle
 test recipe_lifecycle {
+    // Create a recipe with full details and verify defaults like draft status
     run create {
         request {
             name: "create"
@@ -38,6 +40,7 @@ test recipe_lifecycle {
         assert record.cook_time == 30
     }
 
+    // Update title and prep_time, verify other fields are preserved
     run update {
         request {
             name: "update"
@@ -59,6 +62,7 @@ test recipe_lifecycle {
         assert record.difficulty == "easy"
     }
 
+    // Publish the recipe and verify status becomes published
     run publish {
         request {
             name: "publish"
@@ -74,6 +78,7 @@ test recipe_lifecycle {
         assert record.status == "published"
     }
 
+    // Unpublish the recipe and verify it reverts to draft
     run unpublish {
         request {
             name: "unpublish"
@@ -89,6 +94,7 @@ test recipe_lifecycle {
         assert record.status == "draft"
     }
 
+    // Update aggregated rating fields on the recipe
     run update_rating {
         request {
             name: "update_rating"

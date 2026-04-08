@@ -1,6 +1,8 @@
+// API routes for weekly meal planning (create, set_entry, remove_entry)
 module meal_plans_api
 
 route {
+    // POST /api/meal_plans:create — create a new meal plan for a user starting on a given week
     POST create {
         data result {
             invoke meal_plans.create {
@@ -10,6 +12,7 @@ route {
         }
     }
 
+    // POST /api/meal_plans:set_entry — assign a recipe to a specific day and meal slot in a plan
     POST set_entry {
         data result {
             invoke meal_plans.set_entry {
@@ -21,6 +24,7 @@ route {
         }
     }
 
+    // POST /api/meal_plans:remove_entry — clear a recipe from a specific day and meal slot in a plan
     POST remove_entry {
         data result {
             invoke meal_plans.remove_entry {

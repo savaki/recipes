@@ -1,5 +1,12 @@
+// Recipe content module
+// The core entity in the app: full recipe schema with structured ingredients
+// and steps, draft/publish workflow, and denormalized rating aggregates.
+
 module recipes
 
+// --- Types ---
+
+// A single ingredient line with quantity, unit, and optional grouping
 type Ingredient {
     name: String
     quantity: String
@@ -7,12 +14,16 @@ type Ingredient {
     group: String?
 }
 
+// An ordered preparation step with optional photo
 type Step {
     instruction: String
     photo: File?
     order: Int
 }
 
+// --- Record ---
+
+// A recipe with full content, metadata, and denormalized rating stats
 record {
     title: String
     description: String
@@ -31,6 +42,9 @@ record {
     rating_count: Int = 0
 }
 
+// --- Events ---
+
+// Captures full recipe creation with all initial fields
 event created {
     title: String
     description: String
@@ -47,6 +61,7 @@ event created {
     status: String
 }
 
+// Captures partial recipe content updates
 event updated {
     title: String?
     description: String?
@@ -61,15 +76,20 @@ event updated {
     notes: String?
 }
 
+// Captures draft/published status transitions
 event status_changed {
     status: String
 }
 
+// Captures updated denormalized rating aggregates
 event rating_updated {
     rating_avg: Decimal
     rating_count: Int
 }
 
+// --- Actions ---
+
+// Create a new recipe in draft status. Only title and author_id are required.
 @create
 action create {
     title: String
@@ -103,6 +123,7 @@ action create {
     }
 }
 
+// Update recipe content. Unchanged fields fall back to current values.
 action update {
     title: String?
     description: String?
@@ -132,6 +153,7 @@ action update {
     }
 }
 
+// Move a draft recipe to published status
 action publish {
     apply {
         emit status_changed {
@@ -140,6 +162,7 @@ action publish {
     }
 }
 
+// Revert a published recipe back to draft status
 action unpublish {
     apply {
         emit status_changed {
@@ -148,6 +171,7 @@ action unpublish {
     }
 }
 
+// Sync denormalized rating stats from the reviews module
 action update_rating {
     rating_avg: Decimal
     rating_count: Int

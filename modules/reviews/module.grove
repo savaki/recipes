@@ -1,5 +1,12 @@
+// Reviews and ratings module
+// Lets users submit star ratings, text reviews, and photos for recipes.
+// Includes moderation support via visibility status.
+
 module reviews
 
+// --- Record ---
+
+// A user review tied to a specific recipe
 record {
     recipe_id: Id
     user_id: Id
@@ -9,6 +16,9 @@ record {
     status: String = "visible"
 }
 
+// --- Events ---
+
+// Captures review creation with initial visibility status
 event created {
     recipe_id: Id
     user_id: Id
@@ -18,16 +28,21 @@ event created {
     status: String
 }
 
+// Captures edits to rating, body, or photos
 event updated {
     rating: Int
     body: String
     photos: List<File>
 }
 
+// Captures moderation visibility changes (visible, hidden)
 event status_changed {
     status: String
 }
 
+// --- Actions ---
+
+// Submit a new review for a recipe. Defaults to visible status.
 @create
 action create {
     recipe_id: Id
@@ -47,6 +62,7 @@ action create {
     }
 }
 
+// Edit an existing review. Unchanged fields fall back to current values.
 action update {
     rating: Int?
     body: String?
@@ -60,6 +76,7 @@ action update {
     }
 }
 
+// Hide a review from public view (moderation action)
 action hide {
     apply {
         emit status_changed {

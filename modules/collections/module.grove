@@ -1,5 +1,11 @@
+// Recipe collections module
+// Named lists of saved recipes per user, acting as a personal recipe box.
+
 module collections
 
+// --- Record ---
+
+// A named collection of recipe references owned by a user
 record {
     user_id: Id
     name: String
@@ -7,6 +13,9 @@ record {
     recipe_ids: List<Id>
 }
 
+// --- Events ---
+
+// Captures collection creation with an empty recipe list
 event created {
     user_id: Id
     name: String
@@ -14,19 +23,25 @@ event created {
     recipe_ids: List<Id>
 }
 
+// Captures name/description edits
 event updated {
     name: String
     description: String
 }
 
+// Captures a recipe being added to the collection
 event recipe_added {
     recipe_id: Id
 }
 
+// Captures a recipe being removed from the collection
 event recipe_removed {
     recipe_id: Id
 }
 
+// --- Actions ---
+
+// Create a new empty collection for a user
 @create
 action create {
     user_id: Id
@@ -42,6 +57,7 @@ action create {
     }
 }
 
+// Update the collection's name or description
 action update {
     name: String?
     description: String?
@@ -53,6 +69,7 @@ action update {
     }
 }
 
+// Add a recipe to this collection
 action add_recipe {
     recipe_id: Id
     apply {
@@ -62,6 +79,7 @@ action add_recipe {
     }
 }
 
+// Remove a recipe from this collection
 action remove_recipe {
     recipe_id: Id
     apply {

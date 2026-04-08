@@ -1,6 +1,8 @@
+// API routes for recipe collections (create, update, add/remove recipes)
 module collections_api
 
 route {
+    // POST /api/collections:create — create a new collection for a user with name and description
     POST create {
         data result {
             invoke collections.create {
@@ -11,6 +13,7 @@ route {
         }
     }
 
+    // POST /api/collections:update — update a collection's name or description by id
     POST update {
         data result {
             invoke collections.update {
@@ -21,6 +24,7 @@ route {
         }
     }
 
+    // POST /api/collections:add_recipe — add a recipe to a collection by collection id and recipe_id
     POST add_recipe {
         data result {
             invoke collections.add_recipe {
@@ -30,6 +34,7 @@ route {
         }
     }
 
+    // POST /api/collections:remove_recipe — remove a recipe from a collection by collection id and recipe_id
     POST remove_recipe {
         data result {
             invoke collections.remove_recipe {
