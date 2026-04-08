@@ -1,0 +1,72 @@
+module collections
+
+record {
+    user_id: Id
+    name: String
+    description: String
+    recipe_ids: List<Id>
+}
+
+event created {
+    user_id: Id
+    name: String
+    description: String
+    recipe_ids: List<Id>
+}
+
+event updated {
+    name: String
+    description: String
+}
+
+event recipe_added {
+    recipe_id: Id
+}
+
+event recipe_removed {
+    recipe_id: Id
+}
+
+@create
+action create {
+    user_id: Id
+    name: String
+    description: String = ""
+    apply {
+        emit created {
+            user_id: params.user_id
+            name: params.name
+            description: params.description
+            recipe_ids: []
+        }
+    }
+}
+
+action update {
+    name: String?
+    description: String?
+    apply {
+        emit updated {
+            name: params.name ?? record.name
+            description: params.description ?? record.description
+        }
+    }
+}
+
+action add_recipe {
+    recipe_id: Id
+    apply {
+        emit recipe_added {
+            recipe_id: params.recipe_id
+        }
+    }
+}
+
+action remove_recipe {
+    recipe_id: Id
+    apply {
+        emit recipe_removed {
+            recipe_id: params.recipe_id
+        }
+    }
+}

@@ -1,0 +1,90 @@
+module collections
+
+test collection_lifecycle {
+    run create {
+        request {
+            name: "create"
+            params: {
+                user_id: "user-1"
+                name: "Weeknight Dinners"
+                description: "Quick meals for busy evenings"
+            }
+            meta: {
+                id: "test-1"
+                by: "tester"
+                timestamp: 1700000000000
+                action_id: "cmd-test-1"
+            }
+        }
+        expect ok
+        assert record.name == "Weeknight Dinners"
+        assert record.user_id == "user-1"
+        assert record.description == "Quick meals for busy evenings"
+    }
+
+    run update {
+        request {
+            name: "update"
+            params: {
+                name: "Quick Weeknight Dinners"
+            }
+            meta: {
+                id: "test-1b"
+                by: "tester"
+                timestamp: 1700000000500
+                action_id: "cmd-test-1b"
+            }
+        }
+        expect ok
+        assert record.name == "Quick Weeknight Dinners"
+        assert record.description == "Quick meals for busy evenings"
+    }
+
+    run add_recipe {
+        request {
+            name: "add_recipe"
+            params: {
+                recipe_id: "recipe-1"
+            }
+            meta: {
+                id: "test-2"
+                by: "tester"
+                timestamp: 1700000001000
+                action_id: "cmd-test-2"
+            }
+        }
+        expect ok
+    }
+
+    run add_recipe {
+        request {
+            name: "add_recipe"
+            params: {
+                recipe_id: "recipe-2"
+            }
+            meta: {
+                id: "test-3"
+                by: "tester"
+                timestamp: 1700000002000
+                action_id: "cmd-test-3"
+            }
+        }
+        expect ok
+    }
+
+    run remove_recipe {
+        request {
+            name: "remove_recipe"
+            params: {
+                recipe_id: "recipe-1"
+            }
+            meta: {
+                id: "test-4"
+                by: "tester"
+                timestamp: 1700000003000
+                action_id: "cmd-test-4"
+            }
+        }
+        expect ok
+    }
+}
