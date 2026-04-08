@@ -9,7 +9,7 @@ type Ingredient {
 
 type Step {
     instruction: String
-    photo: String?
+    photo: File?
     order: Int
 }
 
@@ -21,7 +21,7 @@ record {
     prep_time: Int
     cook_time: Int
     difficulty: String = "easy"
-    hero_image: String?
+    hero_image: File?
     ingredients: List<Ingredient>
     steps: List<Step>
     tags: List<String>
@@ -39,7 +39,7 @@ event created {
     prep_time: Int
     cook_time: Int
     difficulty: String
-    hero_image: String?
+    hero_image: File?
     ingredients: List<Ingredient>
     steps: List<Step>
     tags: List<String>
@@ -54,7 +54,7 @@ event updated {
     prep_time: Int?
     cook_time: Int?
     difficulty: String?
-    hero_image: String?
+    hero_image: File?
     ingredients: List<Ingredient>?
     steps: List<Step>?
     tags: List<String>?
@@ -79,7 +79,7 @@ action create {
     prep_time: Int = 0
     cook_time: Int = 0
     difficulty: String = "easy"
-    hero_image: String?
+    hero_image: File?
     ingredients: List<Ingredient> = []
     steps: List<Step> = []
     tags: List<String> = []
@@ -110,7 +110,7 @@ action update {
     prep_time: Int?
     cook_time: Int?
     difficulty: String?
-    hero_image: String?
+    hero_image: File?
     ingredients: List<Ingredient>?
     steps: List<Step>?
     tags: List<String>?

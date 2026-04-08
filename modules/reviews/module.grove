@@ -5,7 +5,7 @@ record {
     user_id: Id
     rating: Int
     body: String
-    photos: List<String>
+    photos: List<File>
     status: String = "visible"
 }
 
@@ -14,14 +14,14 @@ event created {
     user_id: Id
     rating: Int
     body: String
-    photos: List<String>
+    photos: List<File>
     status: String
 }
 
 event updated {
     rating: Int
     body: String
-    photos: List<String>
+    photos: List<File>
 }
 
 event status_changed {
@@ -34,7 +34,7 @@ action create {
     user_id: Id
     rating: Int
     body: String = ""
-    photos: List<String> = []
+    photos: List<File> = []
     apply {
         emit created {
             recipe_id: params.recipe_id
@@ -50,7 +50,7 @@ action create {
 action update {
     rating: Int?
     body: String?
-    photos: List<String>?
+    photos: List<File>?
     apply {
         emit updated {
             rating: params.rating ?? record.rating

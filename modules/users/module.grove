@@ -3,21 +3,21 @@ module users
 record {
     name: String
     bio: String
-    avatar: String?
+    avatar: File?
     status: String = "active"
 }
 
 event created {
     name: String
     bio: String
-    avatar: String?
+    avatar: File?
     status: String
 }
 
 event updated {
     name: String?
     bio: String?
-    avatar: String?
+    avatar: File?
 }
 
 event status_changed {
@@ -28,7 +28,7 @@ event status_changed {
 action create {
     name: String
     bio: String = ""
-    avatar: String?
+    avatar: File?
     apply {
         emit created {
             name: params.name
@@ -42,7 +42,7 @@ action create {
 action update {
     name: String?
     bio: String?
-    avatar: String?
+    avatar: File?
     apply {
         emit updated {
             name: params.name ?? record.name
