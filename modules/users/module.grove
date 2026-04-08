@@ -7,32 +7,32 @@ module users
 
 // A user profile with display info and account status
 record {
-    name: String
-    bio: String
-    avatar: File?
-    status: String = "active"
+    name: String                  // display name shown on profile and bylines
+    bio: String                   // short author biography
+    avatar: File?                 // optional profile image upload
+    status: String = "active"     // account status: "active" or "suspended"
 }
 
 // --- Events ---
 
 // Captures initial profile creation with all fields
 event created {
-    name: String
-    bio: String
-    avatar: File?
-    status: String
+    name: String                  // display name for the new user
+    bio: String                   // biography provided at registration
+    avatar: File?                 // profile image uploaded during creation
+    status: String                // initial account status assigned on creation
 }
 
 // Captures partial profile updates
 event updated {
-    name: String?
-    bio: String?
-    avatar: File?
+    name: String?                 // updated display name, if changed
+    bio: String?                  // updated biography, if changed
+    avatar: File?                 // replacement profile image, if provided
 }
 
 // Captures account status transitions (active, suspended)
 event status_changed {
-    status: String
+    status: String                // new account status after transition
 }
 
 // --- Actions ---
@@ -40,9 +40,9 @@ event status_changed {
 // Create a new user profile. Sets status to "active" by default.
 @create
 action create {
-    name: String
-    bio: String = ""
-    avatar: File?
+    name: String                  // required display name for the new user
+    bio: String = ""              // optional biography, defaults to empty
+    avatar: File?                 // optional profile image to upload
     apply {
         emit created {
             name: params.name
@@ -55,9 +55,9 @@ action create {
 
 // Update profile fields. Unchanged fields fall back to current values.
 action update {
-    name: String?
-    bio: String?
-    avatar: File?
+    name: String?                 // new display name, or null to keep current
+    bio: String?                  // new biography, or null to keep current
+    avatar: File?                 // new profile image, or null to keep current
     apply {
         emit updated {
             name: params.name ?? record.name

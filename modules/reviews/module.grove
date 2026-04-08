@@ -8,36 +8,36 @@ module reviews
 
 // A user review tied to a specific recipe
 record {
-    recipe_id: Id
-    user_id: Id
-    rating: Int
-    body: String
-    photos: List<File>
-    status: String = "visible"
+    recipe_id: Id              // the recipe being reviewed
+    user_id: Id               // the author of this review
+    rating: Int               // star rating from 1 to 5
+    body: String              // free-text review content
+    photos: List<File>        // uploaded review images
+    status: String = "visible" // moderation visibility (visible, hidden)
 }
 
 // --- Events ---
 
 // Captures review creation with initial visibility status
 event created {
-    recipe_id: Id
-    user_id: Id
-    rating: Int
-    body: String
-    photos: List<File>
-    status: String
+    recipe_id: Id              // the recipe being reviewed
+    user_id: Id               // the author of this review
+    rating: Int               // star rating from 1 to 5
+    body: String              // free-text review content
+    photos: List<File>        // uploaded review images
+    status: String            // initial visibility status
 }
 
 // Captures edits to rating, body, or photos
 event updated {
-    rating: Int
-    body: String
-    photos: List<File>
+    rating: Int               // updated star rating
+    body: String              // updated review text
+    photos: List<File>        // updated review images
 }
 
 // Captures moderation visibility changes (visible, hidden)
 event status_changed {
-    status: String
+    status: String            // new visibility status
 }
 
 // --- Actions ---
@@ -45,11 +45,11 @@ event status_changed {
 // Submit a new review for a recipe. Defaults to visible status.
 @create
 action create {
-    recipe_id: Id
-    user_id: Id
-    rating: Int
-    body: String = ""
-    photos: List<File> = []
+    recipe_id: Id              // the recipe to review
+    user_id: Id               // the reviewing user
+    rating: Int               // star rating from 1 to 5
+    body: String = ""         // optional review text
+    photos: List<File> = []   // optional review images
     apply {
         emit created {
             recipe_id: params.recipe_id
@@ -64,9 +64,9 @@ action create {
 
 // Edit an existing review. Unchanged fields fall back to current values.
 action update {
-    rating: Int?
-    body: String?
-    photos: List<File>?
+    rating: Int?              // new star rating, if changing
+    body: String?             // new review text, if changing
+    photos: List<File>?       // new review images, if changing
     apply {
         emit updated {
             rating: params.rating ?? record.rating

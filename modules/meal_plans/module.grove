@@ -8,40 +8,40 @@ module meal_plans
 
 // A single slot in the weekly plan: day + meal type mapped to a recipe
 type MealEntry {
-    day: String
-    meal: String
-    recipe_id: Id
+    day: String                   // day of the week, e.g. "monday"
+    meal: String                  // meal slot: "breakfast", "lunch", or "dinner"
+    recipe_id: Id                 // references the recipe assigned to this slot
 }
 
 // --- Record ---
 
 // A weekly meal plan owned by a user, starting on a given date
 record {
-    user_id: Id
-    week_start: Date
-    entries: List<MealEntry>
+    user_id: Id                   // owner of this meal plan
+    week_start: Date              // start date of the plan week
+    entries: List<MealEntry>      // scheduled meals for the week
 }
 
 // --- Events ---
 
 // Captures creation of a new empty weekly plan
 event created {
-    user_id: Id
-    week_start: Date
-    entries: List<MealEntry>
+    user_id: Id                   // owner of the new meal plan
+    week_start: Date              // starting date for the plan week
+    entries: List<MealEntry>      // initial entries (empty on creation)
 }
 
 // Captures assigning a recipe to a day/meal slot
 event entry_set {
-    day: String
-    meal: String
-    recipe_id: Id
+    day: String                   // day of the week to assign
+    meal: String                  // meal slot to assign
+    recipe_id: Id                 // recipe being assigned to the slot
 }
 
 // Captures clearing a recipe from a day/meal slot
 event entry_removed {
-    day: String
-    meal: String
+    day: String                   // day of the week to clear
+    meal: String                  // meal slot to clear
 }
 
 // --- Actions ---
@@ -49,8 +49,8 @@ event entry_removed {
 // Create a new empty meal plan for a given week
 @create
 action create {
-    user_id: Id
-    week_start: Date
+    user_id: Id                   // owner of the meal plan to create
+    week_start: Date              // start date for the new plan week
     apply {
         emit created {
             user_id: params.user_id
@@ -62,9 +62,9 @@ action create {
 
 // Assign a recipe to a specific day and meal slot
 action set_entry {
-    day: String
-    meal: String
-    recipe_id: Id
+    day: String                   // day of the week, e.g. "monday"
+    meal: String                  // meal slot: "breakfast", "lunch", or "dinner"
+    recipe_id: Id                 // recipe to assign to this slot
     apply {
         emit entry_set {
             day: params.day
@@ -76,8 +76,8 @@ action set_entry {
 
 // Clear a recipe from a specific day and meal slot
 action remove_entry {
-    day: String
-    meal: String
+    day: String                   // day of the week to clear
+    meal: String                  // meal slot to clear
     apply {
         emit entry_removed {
             day: params.day

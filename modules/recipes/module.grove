@@ -8,83 +8,83 @@ module recipes
 
 // A single ingredient line with quantity, unit, and optional grouping
 type Ingredient {
-    name: String
-    quantity: String
-    unit: String
-    group: String?
+    name: String                       // ingredient name, e.g. "flour"
+    quantity: String                    // amount needed, e.g. "2" or "1/2"
+    unit: String                       // measurement unit, e.g. "cups" or "tbsp"
+    group: String?                     // optional grouping label, e.g. "sauce" or "dough"
 }
 
 // An ordered preparation step with optional photo
 type Step {
-    instruction: String
-    photo: File?
-    order: Int
+    instruction: String                // text describing what to do in this step
+    photo: File?                       // optional photo illustrating the step
+    order: Int                         // position in the sequence of steps
 }
 
 // --- Record ---
 
 // A recipe with full content, metadata, and denormalized rating stats
 record {
-    title: String
-    description: String
-    author_id: Id
-    yield: String
-    prep_time: Int
-    cook_time: Int
-    difficulty: String = "easy"
-    hero_image: File?
-    ingredients: List<Ingredient>
-    steps: List<Step>
-    tags: List<String>
-    notes: String
-    status: String = "draft"
-    rating_avg: Decimal = 0
-    rating_count: Int = 0
+    title: String                      // recipe name displayed as the heading
+    description: String                // short summary shown in search results and cards
+    author_id: Id                      // reference to the user who created the recipe
+    yield: String                      // serving size, e.g. "4 servings" or "1 loaf"
+    prep_time: Int                     // preparation time in minutes
+    cook_time: Int                     // active cooking time in minutes
+    difficulty: String = "easy"        // skill level: "easy", "medium", or "hard"
+    hero_image: File?                  // main photo displayed at the top of the recipe
+    ingredients: List<Ingredient>      // full list of ingredients with quantities
+    steps: List<Step>                  // ordered preparation and cooking steps
+    tags: List<String>                 // categorization labels, e.g. "vegan", "dessert"
+    notes: String                      // author tips, substitutions, or variations
+    status: String = "draft"           // publication state: "draft" or "published"
+    rating_avg: Decimal = 0            // average user rating, denormalized from reviews
+    rating_count: Int = 0              // total number of ratings received
 }
 
 // --- Events ---
 
 // Captures full recipe creation with all initial fields
 event created {
-    title: String
-    description: String
-    author_id: Id
-    yield: String
-    prep_time: Int
-    cook_time: Int
-    difficulty: String
-    hero_image: File?
-    ingredients: List<Ingredient>
-    steps: List<Step>
-    tags: List<String>
-    notes: String
-    status: String
+    title: String                      // recipe name assigned at creation
+    description: String                // initial summary text
+    author_id: Id                      // user who authored the recipe
+    yield: String                      // serving size provided at creation
+    prep_time: Int                     // initial prep time in minutes
+    cook_time: Int                     // initial cook time in minutes
+    difficulty: String                 // chosen difficulty level
+    hero_image: File?                  // hero photo uploaded at creation
+    ingredients: List<Ingredient>      // initial ingredient list
+    steps: List<Step>                  // initial preparation steps
+    tags: List<String>                 // tags applied at creation
+    notes: String                      // author notes provided at creation
+    status: String                     // initial publication status
 }
 
 // Captures partial recipe content updates
 event updated {
-    title: String?
-    description: String?
-    yield: String?
-    prep_time: Int?
-    cook_time: Int?
-    difficulty: String?
-    hero_image: File?
-    ingredients: List<Ingredient>?
-    steps: List<Step>?
-    tags: List<String>?
-    notes: String?
+    title: String?                     // updated recipe name, if changed
+    description: String?               // updated summary, if changed
+    yield: String?                     // updated serving size, if changed
+    prep_time: Int?                    // updated prep time, if changed
+    cook_time: Int?                    // updated cook time, if changed
+    difficulty: String?                // updated difficulty level, if changed
+    hero_image: File?                  // replacement hero photo, if changed
+    ingredients: List<Ingredient>?     // revised ingredient list, if changed
+    steps: List<Step>?                 // revised steps, if changed
+    tags: List<String>?                // updated tag set, if changed
+    notes: String?                     // updated author notes, if changed
 }
 
 // Captures draft/published status transitions
 event status_changed {
-    status: String
+    status: String                     // new publication status: "draft" or "published"
 }
 
 // Captures updated denormalized rating aggregates
 event rating_updated {
-    rating_avg: Decimal
-    rating_count: Int
+    rating_avg: Decimal                // recalculated average star rating
+    rating_count: Int                  // recalculated total number of ratings
 }
 
 // --- Actions ---
@@ -92,18 +92,18 @@ event rating_updated {
 // Create a new recipe in draft status. Only title and author_id are required.
 @create
 action create {
-    title: String
-    description: String = ""
-    author_id: Id
-    yield: String = ""
-    prep_time: Int = 0
-    cook_time: Int = 0
-    difficulty: String = "easy"
-    hero_image: File?
-    ingredients: List<Ingredient> = []
-    steps: List<Step> = []
-    tags: List<String> = []
-    notes: String = ""
+    title: String                      // required recipe name
+    description: String = ""           // optional summary, defaults to empty
+    author_id: Id                      // required owner of the new recipe
+    yield: String = ""                 // optional serving size
+    prep_time: Int = 0                 // prep time in minutes, defaults to 0
+    cook_time: Int = 0                 // cook time in minutes, defaults to 0
+    difficulty: String = "easy"        // skill level, defaults to "easy"
+    hero_image: File?                  // optional hero photo upload
+    ingredients: List<Ingredient> = [] // initial ingredients, defaults to empty
+    steps: List<Step> = []             // initial steps, defaults to empty
+    tags: List<String> = []            // initial tags, defaults to empty
+    notes: String = ""                 // optional author notes
     apply {
         emit created {
             title: params.title
@@ -125,17 +125,17 @@ action create {
 
 // Update recipe content. Unchanged fields fall back to current values.
 action update {
-    title: String?
-    description: String?
-    yield: String?
-    prep_time: Int?
-    cook_time: Int?
-    difficulty: String?
-    hero_image: File?
-    ingredients: List<Ingredient>?
-    steps: List<Step>?
-    tags: List<String>?
-    notes: String?
+    title: String?                     // new recipe name, or null to keep current
+    description: String?               // new summary, or null to keep current
+    yield: String?                     // new serving size, or null to keep current
+    prep_time: Int?                    // new prep time, or null to keep current
+    cook_time: Int?                    // new cook time, or null to keep current
+    difficulty: String?                // new difficulty, or null to keep current
+    hero_image: File?                  // new hero photo, or null to keep current
+    ingredients: List<Ingredient>?     // replacement ingredient list, or null to keep
+    steps: List<Step>?                 // replacement steps, or null to keep current
+    tags: List<String>?                // replacement tags, or null to keep current
+    notes: String?                     // new author notes, or null to keep current
     apply {
         emit updated {
             title: params.title ?? record.title
@@ -173,8 +173,8 @@ action unpublish {
 
 // Sync denormalized rating stats from the reviews module
 action update_rating {
-    rating_avg: Decimal
-    rating_count: Int
+    rating_avg: Decimal                // new average rating from reviews module
+    rating_count: Int                  // new total rating count from reviews module
     apply {
         emit rating_updated {
             rating_avg: params.rating_avg

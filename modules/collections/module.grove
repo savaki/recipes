@@ -7,36 +7,36 @@ module collections
 
 // A named collection of recipe references owned by a user
 record {
-    user_id: Id
-    name: String
-    description: String
-    recipe_ids: List<Id>
+    user_id: Id                   // owner of this collection
+    name: String                  // display name for the collection
+    description: String           // optional summary of the collection
+    recipe_ids: List<Id>          // ordered list of saved recipe references
 }
 
 // --- Events ---
 
 // Captures collection creation with an empty recipe list
 event created {
-    user_id: Id
-    name: String
-    description: String
-    recipe_ids: List<Id>
+    user_id: Id                   // owner who created the collection
+    name: String                  // initial collection name
+    description: String           // initial collection description
+    recipe_ids: List<Id>          // starting recipe list (empty on create)
 }
 
 // Captures name/description edits
 event updated {
-    name: String
-    description: String
+    name: String                  // new collection name
+    description: String           // new collection description
 }
 
 // Captures a recipe being added to the collection
 event recipe_added {
-    recipe_id: Id
+    recipe_id: Id                 // recipe to append to the collection
 }
 
 // Captures a recipe being removed from the collection
 event recipe_removed {
-    recipe_id: Id
+    recipe_id: Id                 // recipe to remove from the collection
 }
 
 // --- Actions ---
@@ -44,9 +44,9 @@ event recipe_removed {
 // Create a new empty collection for a user
 @create
 action create {
-    user_id: Id
-    name: String
-    description: String = ""
+    user_id: Id                   // owner of the new collection
+    name: String                  // name for the collection
+    description: String = ""      // optional description, defaults to empty
     apply {
         emit created {
             user_id: params.user_id
@@ -59,8 +59,8 @@ action create {
 
 // Update the collection's name or description
 action update {
-    name: String?
-    description: String?
+    name: String?                 // new name, or null to keep current
+    description: String?          // new description, or null to keep current
     apply {
         emit updated {
             name: params.name ?? record.name
@@ -71,7 +71,7 @@ action update {
 
 // Add a recipe to this collection
 action add_recipe {
-    recipe_id: Id
+    recipe_id: Id                 // recipe to add to this collection
     apply {
         emit recipe_added {
             recipe_id: params.recipe_id
@@ -81,7 +81,7 @@ action add_recipe {
 
 // Remove a recipe from this collection
 action remove_recipe {
-    recipe_id: Id
+    recipe_id: Id                 // recipe to remove from this collection
     apply {
         emit recipe_removed {
             recipe_id: params.recipe_id
