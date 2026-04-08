@@ -1,0 +1,69 @@
+module reviews
+
+record {
+    recipe_id: Id
+    user_id: Id
+    rating: Int
+    body: String
+    photos: List<String>
+    status: String = "visible"
+}
+
+event created {
+    recipe_id: Id
+    user_id: Id
+    rating: Int
+    body: String
+    photos: List<String>
+    status: String
+}
+
+event updated {
+    rating: Int
+    body: String
+    photos: List<String>
+}
+
+event status_changed {
+    status: String
+}
+
+@create
+action create {
+    recipe_id: Id
+    user_id: Id
+    rating: Int
+    body: String = ""
+    photos: List<String> = []
+    apply {
+        emit created {
+            recipe_id: params.recipe_id
+            user_id: params.user_id
+            rating: params.rating
+            body: params.body
+            photos: params.photos
+            status: "visible"
+        }
+    }
+}
+
+action update {
+    rating: Int?
+    body: String?
+    photos: List<String>?
+    apply {
+        emit updated {
+            rating: params.rating ?? record.rating
+            body: params.body ?? record.body
+            photos: params.photos ?? record.photos
+        }
+    }
+}
+
+action hide {
+    apply {
+        emit status_changed {
+            status: "hidden"
+        }
+    }
+}
