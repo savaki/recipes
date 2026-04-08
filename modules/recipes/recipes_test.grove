@@ -1,0 +1,110 @@
+module recipes
+
+test recipe_lifecycle {
+    run create {
+        request {
+            name: "create"
+            params: {
+                title: "Pasta alla Norma"
+                description: "A Sicilian classic with eggplant and ricotta salata"
+                author_id: "user-1"
+                yield: "4 servings"
+                prep_time: 15
+                cook_time: 30
+                difficulty: "easy"
+                ingredients: [
+                    { name: "eggplant", quantity: "1", unit: "lb", group: "main" },
+                    { name: "rigatoni", quantity: "1", unit: "lb", group: "main" }
+                ]
+                steps: [
+                    { instruction: "Cut eggplant into cubes", order: 1 },
+                    { instruction: "Fry until golden", order: 2 }
+                ]
+                tags: ["Italian", "Pasta", "Vegetarian"]
+                notes: "Use firm eggplant for best results"
+            }
+            meta: {
+                id: "test-1"
+                by: "tester"
+                timestamp: 1700000000000
+                action_id: "cmd-test-1"
+            }
+        }
+        expect ok
+        assert record.title == "Pasta alla Norma"
+        assert record.status == "draft"
+        assert record.difficulty == "easy"
+        assert record.prep_time == 15
+        assert record.cook_time == 30
+    }
+
+    run update {
+        request {
+            name: "update"
+            params: {
+                title: "Pasta alla Norma (Updated)"
+                prep_time: 20
+            }
+            meta: {
+                id: "test-1b"
+                by: "tester"
+                timestamp: 1700000000500
+                action_id: "cmd-test-1b"
+            }
+        }
+        expect ok
+        assert record.title == "Pasta alla Norma (Updated)"
+        assert record.prep_time == 20
+        assert record.cook_time == 30
+        assert record.difficulty == "easy"
+    }
+
+    run publish {
+        request {
+            name: "publish"
+            params: {}
+            meta: {
+                id: "test-2"
+                by: "tester"
+                timestamp: 1700000001000
+                action_id: "cmd-test-2"
+            }
+        }
+        expect ok
+        assert record.status == "published"
+    }
+
+    run unpublish {
+        request {
+            name: "unpublish"
+            params: {}
+            meta: {
+                id: "test-2b"
+                by: "tester"
+                timestamp: 1700000001500
+                action_id: "cmd-test-2b"
+            }
+        }
+        expect ok
+        assert record.status == "draft"
+    }
+
+    run update_rating {
+        request {
+            name: "update_rating"
+            params: {
+                rating_avg: 4.5
+                rating_count: 12
+            }
+            meta: {
+                id: "test-3"
+                by: "system"
+                timestamp: 1700000002000
+                action_id: "cmd-test-3"
+            }
+        }
+        expect ok
+        assert record.rating_avg == 4.5
+        assert record.rating_count == 12
+    }
+}

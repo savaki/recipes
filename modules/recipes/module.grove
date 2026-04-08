@@ -1,35 +1,160 @@
 module recipes
 
+type Ingredient {
+    name: String
+    quantity: String
+    unit: String
+    group: String?
+}
+
+type Step {
+    instruction: String
+    photo: String?
+    order: Int
+}
+
 record {
     title: String
-    status: String = "open"
+    description: String
+    author_id: Id
+    yield: String
+    prep_time: Int
+    cook_time: Int
+    difficulty: String = "easy"
+    hero_image: String?
+    ingredients: List<Ingredient>
+    steps: List<Step>
+    tags: List<String>
+    notes: String
+    status: String = "draft"
+    rating_avg: Decimal = 0
+    rating_count: Int = 0
 }
 
 event created {
     title: String
+    description: String
+    author_id: Id
+    yield: String
+    prep_time: Int
+    cook_time: Int
+    difficulty: String
+    hero_image: String?
+    ingredients: List<Ingredient>
+    steps: List<Step>
+    tags: List<String>
+    notes: String
     status: String
+}
+
+event updated {
+    title: String?
+    description: String?
+    yield: String?
+    prep_time: Int?
+    cook_time: Int?
+    difficulty: String?
+    hero_image: String?
+    ingredients: List<Ingredient>?
+    steps: List<Step>?
+    tags: List<String>?
+    notes: String?
 }
 
 event status_changed {
     status: String
 }
 
+event rating_updated {
+    rating_avg: Decimal
+    rating_count: Int
+}
+
 @create
 action create {
     title: String
+    description: String = ""
+    author_id: Id
+    yield: String = ""
+    prep_time: Int = 0
+    cook_time: Int = 0
+    difficulty: String = "easy"
+    hero_image: String?
+    ingredients: List<Ingredient> = []
+    steps: List<Step> = []
+    tags: List<String> = []
+    notes: String = ""
     apply {
         emit created {
             title: params.title
-            status: "open"
+            description: params.description
+            author_id: params.author_id
+            yield: params.yield
+            prep_time: params.prep_time
+            cook_time: params.cook_time
+            difficulty: params.difficulty
+            hero_image: params.hero_image
+            ingredients: params.ingredients
+            steps: params.steps
+            tags: params.tags
+            notes: params.notes
+            status: "draft"
         }
     }
 }
 
-action update_status {
-    status: String
+action update {
+    title: String?
+    description: String?
+    yield: String?
+    prep_time: Int?
+    cook_time: Int?
+    difficulty: String?
+    hero_image: String?
+    ingredients: List<Ingredient>?
+    steps: List<Step>?
+    tags: List<String>?
+    notes: String?
+    apply {
+        emit updated {
+            title: params.title ?? record.title
+            description: params.description ?? record.description
+            yield: params.yield ?? record.yield
+            prep_time: params.prep_time ?? record.prep_time
+            cook_time: params.cook_time ?? record.cook_time
+            difficulty: params.difficulty ?? record.difficulty
+            hero_image: params.hero_image ?? record.hero_image
+            ingredients: params.ingredients ?? record.ingredients
+            steps: params.steps ?? record.steps
+            tags: params.tags ?? record.tags
+            notes: params.notes ?? record.notes
+        }
+    }
+}
+
+action publish {
     apply {
         emit status_changed {
-            status: params.status
+            status: "published"
+        }
+    }
+}
+
+action unpublish {
+    apply {
+        emit status_changed {
+            status: "draft"
+        }
+    }
+}
+
+action update_rating {
+    rating_avg: Decimal
+    rating_count: Int
+    apply {
+        emit rating_updated {
+            rating_avg: params.rating_avg
+            rating_count: params.rating_count
         }
     }
 }
