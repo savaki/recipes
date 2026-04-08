@@ -1,0 +1,34 @@
+module reviews_api
+
+route {
+    POST create {
+        data result {
+            invoke reviews.create {
+                recipe_id: input.body.recipe_id,
+                user_id: input.body.user_id,
+                rating: input.body.rating,
+                body: input.body.body,
+                photos: input.body.photos
+            }
+        }
+    }
+
+    POST update {
+        data result {
+            invoke reviews.update {
+                id: input.body.id,
+                rating: input.body.rating,
+                body: input.body.body,
+                photos: input.body.photos
+            }
+        }
+    }
+
+    POST hide {
+        data result {
+            invoke reviews.hide {
+                id: input.body.id
+            }
+        }
+    }
+}

@@ -1,0 +1,67 @@
+module recipes_api
+
+route {
+    POST create {
+        data result {
+            invoke recipes.create {
+                title: input.body.title,
+                description: input.body.description,
+                author_id: input.body.author_id,
+                yield: input.body.yield,
+                prep_time: input.body.prep_time,
+                cook_time: input.body.cook_time,
+                difficulty: input.body.difficulty,
+                hero_image: input.body.hero_image,
+                ingredients: input.body.ingredients,
+                steps: input.body.steps,
+                tags: input.body.tags,
+                notes: input.body.notes
+            }
+        }
+    }
+
+    POST update {
+        data result {
+            invoke recipes.update {
+                id: input.body.id,
+                title: input.body.title,
+                description: input.body.description,
+                yield: input.body.yield,
+                prep_time: input.body.prep_time,
+                cook_time: input.body.cook_time,
+                difficulty: input.body.difficulty,
+                hero_image: input.body.hero_image,
+                ingredients: input.body.ingredients,
+                steps: input.body.steps,
+                tags: input.body.tags,
+                notes: input.body.notes
+            }
+        }
+    }
+
+    POST publish {
+        data result {
+            invoke recipes.publish {
+                id: input.body.id
+            }
+        }
+    }
+
+    POST unpublish {
+        data result {
+            invoke recipes.unpublish {
+                id: input.body.id
+            }
+        }
+    }
+
+    POST update_rating {
+        data result {
+            invoke recipes.update_rating {
+                id: input.body.id,
+                rating_avg: input.body.rating_avg,
+                rating_count: input.body.rating_count
+            }
+        }
+    }
+}

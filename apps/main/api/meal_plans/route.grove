@@ -1,0 +1,33 @@
+module meal_plans_api
+
+route {
+    POST create {
+        data result {
+            invoke meal_plans.create {
+                user_id: input.body.user_id,
+                week_start: input.body.week_start
+            }
+        }
+    }
+
+    POST set_entry {
+        data result {
+            invoke meal_plans.set_entry {
+                id: input.body.id,
+                day: input.body.day,
+                meal: input.body.meal,
+                recipe_id: input.body.recipe_id
+            }
+        }
+    }
+
+    POST remove_entry {
+        data result {
+            invoke meal_plans.remove_entry {
+                id: input.body.id,
+                day: input.body.day,
+                meal: input.body.meal
+            }
+        }
+    }
+}

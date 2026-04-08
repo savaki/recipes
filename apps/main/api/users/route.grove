@@ -1,0 +1,32 @@
+module users_api
+
+route {
+    POST create {
+        data result {
+            invoke users.create {
+                name: input.body.name,
+                bio: input.body.bio,
+                avatar: input.body.avatar
+            }
+        }
+    }
+
+    POST update {
+        data result {
+            invoke users.update {
+                id: input.body.id,
+                name: input.body.name,
+                bio: input.body.bio,
+                avatar: input.body.avatar
+            }
+        }
+    }
+
+    POST suspend {
+        data result {
+            invoke users.suspend {
+                id: input.body.id
+            }
+        }
+    }
+}

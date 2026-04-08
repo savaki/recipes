@@ -1,0 +1,41 @@
+module collections_api
+
+route {
+    POST create {
+        data result {
+            invoke collections.create {
+                user_id: input.body.user_id,
+                name: input.body.name,
+                description: input.body.description
+            }
+        }
+    }
+
+    POST update {
+        data result {
+            invoke collections.update {
+                id: input.body.id,
+                name: input.body.name,
+                description: input.body.description
+            }
+        }
+    }
+
+    POST add_recipe {
+        data result {
+            invoke collections.add_recipe {
+                id: input.body.id,
+                recipe_id: input.body.recipe_id
+            }
+        }
+    }
+
+    POST remove_recipe {
+        data result {
+            invoke collections.remove_recipe {
+                id: input.body.id,
+                recipe_id: input.body.recipe_id
+            }
+        }
+    }
+}
